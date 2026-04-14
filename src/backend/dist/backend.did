@@ -1,0 +1,239 @@
+type UserProfilePublic = 
+ record {
+   contributionCount: nat;
+   createdAt: Timestamp;
+   "principal": UserId;
+   reputationScore: nat;
+   tier: ReputationTier;
+   username: text;
+ };
+type UserId = principal;
+type Timestamp = int;
+type ThreadSummary = 
+ record {
+   lastMessage: text;
+   lastTimestamp: Timestamp;
+   otherUser: UserId;
+   unreadCount: nat;
+ };
+type ResponseType = 
+ variant {
+   canHelp;
+   interested;
+   offering;
+   requesting;
+ };
+type ResponseId = nat;
+type ResourceType = 
+ variant {
+   food;
+   shelter;
+   water;
+ };
+type ResourceStatus = 
+ variant {
+   fulfilled;
+   inProgress;
+   open;
+ };
+type ResourceResponsePublic = 
+ record {
+   id: ResponseId;
+   isRead: bool;
+   message: text;
+   resourceId: ResourceId;
+   responderId: UserId;
+   responseType: ResponseType;
+   timestamp: Timestamp;
+ };
+type ResourcePublic = 
+ record {
+   description: text;
+   id: ResourceId;
+   location: text;
+   offerType: OfferType;
+   posterPrincipal: UserId;
+   posterReputation: nat;
+   quantity: text;
+   resourceType: ResourceType;
+   status: ResourceStatus;
+   timestamp: Timestamp;
+ };
+type ResourceId = nat;
+type ReputationTier = 
+ variant {
+   bronze;
+   gold;
+   silver;
+ };
+type OfferType = 
+ variant {
+   offer;
+   request;
+ };
+type MessagePublic = 
+ record {
+   channelId: ChannelId;
+   content: text;
+   id: MessageId;
+   isModerated: bool;
+   senderId: UserId;
+   timestamp: Timestamp;
+ };
+type MessageId = nat;
+type InfoPostStatus = 
+ variant {
+   disputed;
+   pending;
+   verified;
+ };
+type InfoPostPublic = 
+ record {
+   aiTrustScore: nat;
+   authorPrincipal: UserId;
+   content: text;
+   downvotes: nat;
+   id: InfoPostId;
+   source: text;
+   status: InfoPostStatus;
+   timestamp: Timestamp;
+   title: text;
+   upvotes: nat;
+ };
+type InfoPostId = nat;
+type DirectMessagePublic = 
+ record {
+   content: text;
+   id: DirectMessageId;
+   isRead: bool;
+   recipient: UserId;
+   sender: UserId;
+   timestamp: Timestamp;
+ };
+type DirectMessageId = nat;
+type ChannelType = 
+ variant {
+   public;
+   restricted;
+ };
+type ChannelId = nat;
+type Channel = 
+ record {
+   channelType: ChannelType;
+   createdAt: Timestamp;
+   createdBy: UserId;
+   description: text;
+   id: ChannelId;
+   name: text;
+ };
+type AlertType = 
+ variant {
+   food;
+   info;
+   medical;
+   shelter;
+   threat;
+   water;
+ };
+type AlertStatus = 
+ variant {
+   active;
+   resolved;
+ };
+type AlertSeverity = 
+ variant {
+   critical;
+   high;
+   low;
+   medium;
+ };
+type AlertPublic = 
+ record {
+   alertType: AlertType;
+   createdBy: UserId;
+   description: text;
+   id: AlertId;
+   location: text;
+   severity: AlertSeverity;
+   source: text;
+   status: AlertStatus;
+   timestamp: Timestamp;
+   title: text;
+ };
+type AlertId = nat;
+type AidPointPublic = 
+ record {
+   aidType: variant {
+              food;
+              shelter;
+              water;
+            };
+   contactInfo: text;
+   createdBy: UserId;
+   id: AidPointId;
+   lat: float64;
+   lng: float64;
+   quantity: text;
+   status: variant {
+             available;
+             exhausted;
+             limited;
+           };
+   timestamp: Timestamp;
+ };
+type AidPointId = nat;
+service : {
+  createAidPoint: (aidType: variant {
+                              food;
+                              shelter;
+                              water;
+                            }, quantity: text, lat: float64, lng: float64,
+   contactInfo: text) -> (AidPointPublic);
+  createAlert: (title: text, description: text, alertType: AlertType,
+   severity: AlertSeverity, location: text, source: text) -> (AlertPublic);
+  createChannel: (name: text, description: text, channelType: ChannelType) ->
+   (Channel);
+  createInfoPost: (title: text, content: text, source: text) ->
+   (InfoPostPublic);
+  createResource: (resourceType: ResourceType, quantity: text, location:
+   text, description: text, offerType: OfferType) -> (ResourcePublic);
+  getAlert: (alertId: AlertId) -> (opt AlertPublic) query;
+  getDirectThreadMessages: (otherUser: UserId) ->
+   (vec DirectMessagePublic) query;
+  getMessages: (channelId: ChannelId, offset: nat, limit: nat) ->
+   (vec MessagePublic) query;
+  getMyProfile: () -> (opt UserProfilePublic) query;
+  getMyResourceNotifications: () -> (vec ResourceResponsePublic) query;
+  getMyThreads: () -> (vec ThreadSummary) query;
+  getUnreadDirectMessageCount: () -> (nat) query;
+  getUnreadNotificationCount: () -> (nat) query;
+  getUserProfile: ("principal": UserId) -> (opt UserProfilePublic) query;
+  listAidPoints: () -> (vec AidPointPublic) query;
+  listAlerts: () -> (vec AlertPublic) query;
+  listChannels: () -> (vec Channel) query;
+  listInfoPosts: () -> (vec InfoPostPublic) query;
+  listResourceResponses: (resourceId: ResourceId) ->
+   (vec ResourceResponsePublic) query;
+  listResources: (resourceType: opt ResourceType, offerType:
+   opt OfferType) -> (vec ResourcePublic) query;
+  markDirectMessageRead: (messageId: DirectMessageId) -> ();
+  markNotificationRead: (responseId: ResponseId) -> ();
+  moderateMessage: (messageId: MessageId) -> ();
+  registerOrUpdateProfile: (username: text) -> (UserProfilePublic);
+  resolveAlert: (alertId: AlertId) -> ();
+  respondToResource: (resourceId: ResourceId, responseType: ResponseType,
+   message: text) -> (ResourceResponsePublic);
+  sendDirectMessage: (recipient: UserId, content: text) ->
+   (DirectMessagePublic);
+  sendMessage: (channelId: ChannelId, content: text) -> (MessagePublic);
+  updateAidPointStatus: (aidPointId: AidPointId, status:
+   variant {
+     available;
+     exhausted;
+     limited;
+   }) -> ();
+  updateInfoPostStatus: (postId: InfoPostId, status: InfoPostStatus) -> ();
+  updateResourceStatus: (resourceId: ResourceId, status: ResourceStatus) ->
+   ();
+  voteInfoPost: (postId: InfoPostId, isUpvote: bool) -> ();
+}

@@ -1,0 +1,354 @@
+// Version: 1.0.0
+type AidPointId__971059219 = Nat;
+type AidPoint__751326285 =
+  {
+    aidType : {#food; #shelter; #water};
+    contactInfo : Text;
+    createdBy : UserId__158757552;
+    id : AidPointId__971059219;
+    lat : Float;
+    lng : Float;
+    quantity : Text;
+    var status : {#available; #exhausted; #limited};
+    timestamp : Timestamp__301639476
+  };
+type AlertId__758494499 = Nat;
+type AlertSeverity__611659183 = {#critical; #high; #low; #medium};
+type AlertStatus__346550557 = {#active; #resolved};
+type AlertType__1022437099 =
+  {#food; #info; #medical; #shelter; #threat; #water};
+type Alert__607610635 =
+  {
+    alertType : AlertType__1022437099;
+    createdBy : UserId__158757552;
+    description : Text;
+    id : AlertId__758494499;
+    location : Text;
+    severity : AlertSeverity__611659183;
+    source : Text;
+    var status : AlertStatus__346550557;
+    timestamp : Timestamp__301639476;
+    title : Text
+  };
+type ChannelId__821026820 = Nat;
+type ChannelType__377707831 = {#public_; #restricted};
+type Channel__20392000 =
+  {
+    channelType : ChannelType__377707831;
+    createdAt : Timestamp__301639476;
+    createdBy : UserId__158757552;
+    description : Text;
+    id : ChannelId__821026820;
+    name : Text
+  };
+type DirectMessageId__619800503 = Nat;
+type DirectMessage__699027834 =
+  {
+    content : Text;
+    id : DirectMessageId__619800503;
+    var isRead : Bool;
+    recipient : UserId__158757552;
+    sender : UserId__158757552;
+    timestamp : Timestamp__301639476
+  };
+type InfoPostId__692689362 = Nat;
+type InfoPostStatus__653712697 = {#disputed; #pending; #verified};
+type InfoPost__453369762 =
+  {
+    var aiTrustScore : Nat;
+    authorPrincipal : UserId__158757552;
+    content : Text;
+    var downvotes : Nat;
+    id : InfoPostId__692689362;
+    source : Text;
+    var status : InfoPostStatus__653712697;
+    timestamp : Timestamp__301639476;
+    title : Text;
+    var upvotes : Nat
+  };
+type MessageId__291319400 = Nat;
+type Message__804209456 =
+  {
+    channelId : ChannelId__821026820;
+    content : Text;
+    id : MessageId__291319400;
+    var isModerated : Bool;
+    senderId : UserId__158757552;
+    timestamp : Timestamp__301639476
+  };
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type OfferType__985702700 = {#offer; #request};
+type ReputationTier__524301010 = {#bronze; #gold; #silver};
+type ResourceId__712276042 = Nat;
+type ResourceResponse__469702014 =
+  {
+    id : ResponseId__537169765;
+    var isRead : Bool;
+    message : Text;
+    resourceId : ResourceId__712276042;
+    responderId : UserId__158757552;
+    responseType : ResponseType__835153294;
+    timestamp : Timestamp__301639476
+  };
+type ResourceStatus__235132859 = {#fulfilled; #inProgress; #open};
+type ResourceType__788816361 = {#food; #shelter; #water};
+type Resource__736884683 =
+  {
+    description : Text;
+    id : ResourceId__712276042;
+    location : Text;
+    offerType : OfferType__985702700;
+    posterPrincipal : UserId__158757552;
+    posterReputation : Nat;
+    quantity : Text;
+    resourceType : ResourceType__788816361;
+    var status : ResourceStatus__235132859;
+    timestamp : Timestamp__301639476
+  };
+type ResponseId__537169765 = Nat;
+type ResponseType__835153294 =
+  {#canHelp; #interested; #offering; #requesting};
+type Timestamp__301639476 = Int;
+type UserId__158757552 = Principal;
+type UserProfile__277265826 =
+  {
+    var contributionCount : Nat;
+    createdAt : Timestamp__301639476;
+    principal : UserId__158757552;
+    var reputationScore : Nat;
+    var tier : ReputationTier__524301010;
+    var username : Text
+  };
+actor {
+  stable _a0 :
+    {
+      alertType : AlertType__1022437099;
+      createdBy : UserId__158757552;
+      description : Text;
+      id : AlertId__758494499;
+      location : Text;
+      severity : AlertSeverity__611659183;
+      source : Text;
+      var status : AlertStatus__346550557;
+      timestamp : Timestamp__301639476;
+      title : Text
+    };
+  stable _a1 :
+    {
+      alertType : AlertType__1022437099;
+      createdBy : UserId__158757552;
+      description : Text;
+      id : AlertId__758494499;
+      location : Text;
+      severity : AlertSeverity__611659183;
+      source : Text;
+      var status : AlertStatus__346550557;
+      timestamp : Timestamp__301639476;
+      title : Text
+    };
+  stable _a2 :
+    {
+      alertType : AlertType__1022437099;
+      createdBy : UserId__158757552;
+      description : Text;
+      id : AlertId__758494499;
+      location : Text;
+      severity : AlertSeverity__611659183;
+      source : Text;
+      var status : AlertStatus__346550557;
+      timestamp : Timestamp__301639476;
+      title : Text
+    };
+  stable _ap0 :
+    {
+      aidType : {#food; #shelter; #water};
+      contactInfo : Text;
+      createdBy : UserId__158757552;
+      id : AidPointId__971059219;
+      lat : Float;
+      lng : Float;
+      quantity : Text;
+      var status : {#available; #exhausted; #limited};
+      timestamp : Timestamp__301639476
+    };
+  stable _ap1 :
+    {
+      aidType : {#food; #shelter; #water};
+      contactInfo : Text;
+      createdBy : UserId__158757552;
+      id : AidPointId__971059219;
+      lat : Float;
+      lng : Float;
+      quantity : Text;
+      var status : {#available; #exhausted; #limited};
+      timestamp : Timestamp__301639476
+    };
+  stable _ap2 :
+    {
+      aidType : {#food; #shelter; #water};
+      contactInfo : Text;
+      createdBy : UserId__158757552;
+      id : AidPointId__971059219;
+      lat : Float;
+      lng : Float;
+      quantity : Text;
+      var status : {#available; #exhausted; #limited};
+      timestamp : Timestamp__301639476
+    };
+  stable _ap3 :
+    {
+      aidType : {#food; #shelter; #water};
+      contactInfo : Text;
+      createdBy : UserId__158757552;
+      id : AidPointId__971059219;
+      lat : Float;
+      lng : Float;
+      quantity : Text;
+      var status : {#available; #exhausted; #limited};
+      timestamp : Timestamp__301639476
+    };
+  stable _ch0 :
+    {
+      channelType : ChannelType__377707831;
+      createdAt : Timestamp__301639476;
+      createdBy : UserId__158757552;
+      description : Text;
+      id : ChannelId__821026820;
+      name : Text
+    };
+  stable _ch1 :
+    {
+      channelType : ChannelType__377707831;
+      createdAt : Timestamp__301639476;
+      createdBy : UserId__158757552;
+      description : Text;
+      id : ChannelId__821026820;
+      name : Text
+    };
+  stable _ch2 :
+    {
+      channelType : ChannelType__377707831;
+      createdAt : Timestamp__301639476;
+      createdBy : UserId__158757552;
+      description : Text;
+      id : ChannelId__821026820;
+      name : Text
+    };
+  stable _p0 :
+    {
+      var aiTrustScore : Nat;
+      authorPrincipal : UserId__158757552;
+      content : Text;
+      var downvotes : Nat;
+      id : InfoPostId__692689362;
+      source : Text;
+      var status : InfoPostStatus__653712697;
+      timestamp : Timestamp__301639476;
+      title : Text;
+      var upvotes : Nat
+    };
+  stable _p1 :
+    {
+      var aiTrustScore : Nat;
+      authorPrincipal : UserId__158757552;
+      content : Text;
+      var downvotes : Nat;
+      id : InfoPostId__692689362;
+      source : Text;
+      var status : InfoPostStatus__653712697;
+      timestamp : Timestamp__301639476;
+      title : Text;
+      var upvotes : Nat
+    };
+  stable _r0 :
+    {
+      description : Text;
+      id : ResourceId__712276042;
+      location : Text;
+      offerType : OfferType__985702700;
+      posterPrincipal : UserId__158757552;
+      posterReputation : Nat;
+      quantity : Text;
+      resourceType : ResourceType__788816361;
+      var status : ResourceStatus__235132859;
+      timestamp : Timestamp__301639476
+    };
+  stable _r1 :
+    {
+      description : Text;
+      id : ResourceId__712276042;
+      location : Text;
+      offerType : OfferType__985702700;
+      posterPrincipal : UserId__158757552;
+      posterReputation : Nat;
+      quantity : Text;
+      resourceType : ResourceType__788816361;
+      var status : ResourceStatus__235132859;
+      timestamp : Timestamp__301639476
+    };
+  stable aidPoints :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?AidPoint__751326285]];
+      var elementIndex : Nat__490723111
+    };
+  stable alerts :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Alert__607610635]];
+      var elementIndex : Nat__490723111
+    };
+  stable channels :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Channel__20392000]];
+      var elementIndex : Nat__490723111
+    };
+  stable directMessages :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?DirectMessage__699027834]];
+      var elementIndex : Nat__490723111
+    };
+  stable messages :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Message__804209456]];
+      var elementIndex : Nat__490723111
+    };
+  stable nextAidPointId : {var value : Nat};
+  stable nextAlertId : {var value : Nat};
+  stable nextChannelId : {var value : Nat};
+  stable nextDirectMessageId : {var value : Nat};
+  stable nextMessageId : {var value : Nat};
+  stable nextPostId : {var value : Nat};
+  stable nextResourceId : {var value : Nat};
+  stable nextResponseId : {var value : Nat};
+  stable posts :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?InfoPost__453369762]];
+      var elementIndex : Nat__490723111
+    };
+  stable resourceResponses :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?ResourceResponse__469702014]];
+      var elementIndex : Nat__490723111
+    };
+  stable resources :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Resource__736884683]];
+      var elementIndex : Nat__490723111
+    };
+  stable samplePrincipal1 : Principal;
+  stable samplePrincipal2 : Principal;
+  stable users :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?UserProfile__277265826]];
+      var elementIndex : Nat__490723111
+    }
+};

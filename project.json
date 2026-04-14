@@ -1,0 +1,26 @@
+{
+  "overview": "Defender is a decentralized crisis management platform on ICP enabling secure coordination of aid (food, water, shelter) during crises. Features secure Internet Identity login, real-time messaging, resource coordination with reactions, AI-verified information feed, reputation system, and 1-on-1 private messaging between users.",
+  "features": [
+    "Private 1-on-1 messaging between users with threaded conversations",
+    "Unread message count badges on private message threads",
+    "Send Message button on resource reactions to initiate direct chat",
+    "Email notifications when someone reacts to your resource post",
+    "Channel-based group messaging (General, Logistics, Medical Support)",
+    "Resource board with reaction system (interested/canHelp/offering/requesting)",
+    "Internet Identity authentication",
+    "Crisis alerts and aid point map",
+    "AI-verified information feed",
+    "User reputation system (bronze/silver/gold)"
+  ],
+  "category": "crisis-management",
+  "tags": [
+    "crisis",
+    "decentralized",
+    "icp",
+    "messaging",
+    "aid-coordination",
+    "military",
+    "security"
+  ],
+  "last_updated": "2026-04-14T12:07:48.574Z"
+}
