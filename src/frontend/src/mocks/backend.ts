@@ -3,7 +3,10 @@ import {
   AlertSeverity,
   AlertStatus,
   AlertType,
+  AnomalyPattern,
   ChannelType,
+  FlagSeverity,
+  FlagStatus,
   InfoPostStatus,
   OfferType,
   ReputationTier,
@@ -11,6 +14,8 @@ import {
   ResourceType,
   ResponseType,
   Variant_exhausted_available_limited,
+  Variant_pending_approved_rejected,
+  Variant_resolved_investigating_open,
 } from "../backend";
 import { Principal } from "@icp-sdk/core/principal";
 
@@ -398,4 +403,107 @@ export const mockBackend: backendInterface = {
   markDirectMessageRead: async (_messageId) => undefined,
 
   getUnreadDirectMessageCount: async () => BigInt(2),
+
+  // ── Reputation & Flagging ──────────────────────────────────────────────────
+  isNewAccount: async () => false,
+
+  getMyReputationLog: async () => [
+    {
+      id: BigInt(1),
+      timestamp: BigInt((Date.now() - 86400000 * 5) * 1_000_000),
+      amount: BigInt(15),
+      reason: "Zgłoszenie zasobu potwierdzone przez 3 użytkowników",
+      actorPrincipal: undefined,
+    },
+    {
+      id: BigInt(2),
+      timestamp: BigInt((Date.now() - 86400000 * 3) * 1_000_000),
+      amount: BigInt(10),
+      reason: "Informacja oceniona jako wiarygodna przez AI",
+      actorPrincipal: undefined,
+    },
+    {
+      id: BigInt(3),
+      timestamp: BigInt((Date.now() - 86400000) * 1_000_000),
+      amount: BigInt(-30),
+      reason: "Flaga od innego użytkownika — sprawdzanie",
+      actorPrincipal: samplePrincipal2,
+    },
+  ],
+
+  getMyFlags: async () => [
+    {
+      id: BigInt(1),
+      status: FlagStatus.pending,
+      reporterId: samplePrincipal2,
+      timestamp: BigInt((Date.now() - 86400000) * 1_000_000),
+      severity: FlagSeverity.low,
+      targetId: samplePrincipal1,
+      reason: "Podejrzana aktywność — wielokrotne zgłoszenia z tego samego regionu",
+    },
+  ],
+
+  getMyFlagsGiven: async () => [],
+
+  getFlagsAgainst: async (_userId) => [],
+
+  getPublicProfile: async (userId) => ({
+    principal: userId,
+    reputationScore: BigInt(150),
+    username: "Agent_Delta",
+    flagsReceived: BigInt(1),
+    tier: ReputationTier.silver,
+    contributionCount: BigInt(12),
+    isVerified: false,
+    isNewAccount: false,
+    accountAgeInDays: BigInt(14),
+  }),
+
+  flagUser: async (_targetId, _reason, _severity) => BigInt(1),
+
+  resolveFlag: async (_flagId, _confirmed) => undefined,
+
+  // ── Stage 2: Endorsements ────────────────────────────────────────────────
+  getMyEndorsements: async () => [],
+
+  getMyEndorsementsGiven: async () => [],
+
+  getEndorsementRequests: async () => [],
+
+  endorseUser: async (_targetId, _message) => "ok",
+
+  // ── Stage 2: VERIFIED applications ──────────────────────────────────────
+  requestVerified: async () => "ok",
+
+  getPendingVerifiedApplications: async () => [
+    {
+      id: BigInt(1),
+      status: Variant_pending_approved_rejected.pending,
+      appliedAt: BigInt((Date.now() - 3600000) * 1_000_000),
+      applicantId: samplePrincipal2,
+      endorsementsCount: BigInt(1),
+    },
+  ],
+
+  approveVerified: async (_applicantId) => "ok",
+
+  rejectVerified: async (_applicantId, _reason) => "ok",
+
+  // ── Stage 2: Anomaly detection ───────────────────────────────────────────
+  getAnomalyReports: async () => [
+    {
+      id: BigInt(1),
+      status: Variant_resolved_investigating_open.open,
+      affectedPrincipals: [samplePrincipal1, samplePrincipal2],
+      patternType: AnomalyPattern.massSubmission,
+      detectedAt: BigInt((Date.now() - 1800000) * 1_000_000),
+      details:
+        "Wykryto 12 zgłoszeń z tego samego IP w ciągu 5 minut.",
+      severity: AlertSeverity.low,
+    },
+  ],
+
+  analyzeActivityPatterns: async () => "ok",
+
+  resolveAnomalyReport: async (_reportId, _resolution) => "ok",
 };

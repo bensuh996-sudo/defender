@@ -1,3 +1,4 @@
+// Defender Platform — Version 12 — Build 2026-04-22
 import { Layout } from "@/components/Layout";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { UserProvider } from "@/contexts/UserContext";
@@ -19,6 +20,7 @@ const ResourcesPage = lazy(() => import("@/pages/ResourcesPage"));
 const InfoPage = lazy(() => import("@/pages/InfoPage"));
 const ProfilePage = lazy(() => import("@/pages/ProfilePage"));
 const SituationMapPage = lazy(() => import("@/pages/SituationMapPage"));
+const CivilDefencePage = lazy(() => import("@/pages/CivilDefencePage"));
 
 function PageLoader() {
   return (
@@ -113,6 +115,12 @@ const mapRoute = createRoute({
   component: SituationMapPage,
 });
 
+const civilDefenceRoute = createRoute({
+  getParentRoute: () => protectedRoute,
+  path: "/civil-defence",
+  component: CivilDefencePage,
+});
+
 const routeTree = rootRoute.addChildren([
   loginRoute,
   protectedRoute.addChildren([
@@ -122,6 +130,7 @@ const routeTree = rootRoute.addChildren([
     infoRoute,
     profileRoute,
     mapRoute,
+    civilDefenceRoute,
   ]),
 ]);
 

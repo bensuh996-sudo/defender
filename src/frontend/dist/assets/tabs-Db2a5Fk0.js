@@ -1,57 +1,5 @@
-import { r as reactExports, o, b as useComposedRefs, j as jsxRuntimeExports, d as cn } from "./index-B7BsGDo3.js";
-import { d as useLayoutEffect2, c as createContextScope, g as createSlot, f as useId, P as Primitive, b as composeEventHandlers, e as useControllableState, u as useCallbackRef, a as Presence } from "./index-C1atFYRj.js";
-var DirectionContext = reactExports.createContext(void 0);
-function useDirection(localDir) {
-  const globalDir = reactExports.useContext(DirectionContext);
-  return localDir || globalDir || "ltr";
-}
-function clamp(value, [min, max]) {
-  return Math.min(max, Math.max(min, value));
-}
-function usePrevious(value) {
-  const ref = reactExports.useRef({ value, previous: value });
-  return reactExports.useMemo(() => {
-    if (ref.current.value !== value) {
-      ref.current.previous = ref.current.value;
-      ref.current.value = value;
-    }
-    return ref.current.previous;
-  }, [value]);
-}
-function useSize(element) {
-  const [size, setSize] = reactExports.useState(void 0);
-  useLayoutEffect2(() => {
-    if (element) {
-      setSize({ width: element.offsetWidth, height: element.offsetHeight });
-      const resizeObserver = new ResizeObserver((entries) => {
-        if (!Array.isArray(entries)) {
-          return;
-        }
-        if (!entries.length) {
-          return;
-        }
-        const entry = entries[0];
-        let width;
-        let height;
-        if ("borderBoxSize" in entry) {
-          const borderSizeEntry = entry["borderBoxSize"];
-          const borderSize = Array.isArray(borderSizeEntry) ? borderSizeEntry[0] : borderSizeEntry;
-          width = borderSize["inlineSize"];
-          height = borderSize["blockSize"];
-        } else {
-          width = element.offsetWidth;
-          height = element.offsetHeight;
-        }
-        setSize({ width, height });
-      });
-      resizeObserver.observe(element, { box: "border-box" });
-      return () => resizeObserver.unobserve(element);
-    } else {
-      setSize(void 0);
-    }
-  }, [element]);
-  return size;
-}
+import { o, f as useComposedRefs, j as jsxRuntimeExports, r as reactExports, e as cn } from "./index-CoX6Df7O.js";
+import { h as createContextScope, i as createSlot, j as useId, P as Primitive, k as composeEventHandlers, l as useControllableState, m as useCallbackRef, n as Presence } from "./useQueries-DohLkCbc.js";
 function createCollection(name) {
   const PROVIDER_NAME = name + "CollectionProvider";
   const [createCollectionContext, createCollectionScope2] = createContextScope(PROVIDER_NAME);
@@ -113,6 +61,11 @@ function createCollection(name) {
     useCollection2,
     createCollectionScope2
   ];
+}
+var DirectionContext = reactExports.createContext(void 0);
+function useDirection(localDir) {
+  const globalDir = reactExports.useContext(DirectionContext);
+  return localDir || globalDir || "ltr";
 }
 var ENTRY_FOCUS = "rovingFocusGroup.onEntryFocus";
 var EVENT_OPTIONS = { bubbles: false, cancelable: true };
@@ -559,13 +512,10 @@ export {
   Item as I,
   Root as R,
   Tabs as T,
-  usePrevious as a,
-  useSize as b,
-  clamp as c,
-  TabsList as d,
-  TabsTrigger as e,
-  TabsContent as f,
-  createRovingFocusGroupScope as g,
-  createCollection as h,
+  TabsList as a,
+  TabsTrigger as b,
+  TabsContent as c,
+  createRovingFocusGroupScope as d,
+  createCollection as e,
   useDirection as u
 };

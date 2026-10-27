@@ -10,6 +10,7 @@ mixin (
   posts : List.List<Types.InfoPost>,
   users : List.List<UserTypes.UserProfile>,
   nextPostId : { var value : Nat },
+  nextRepEntryId : { var value : Nat },
 ) {
   /// Submit a new information post (default aiTrustScore = 70)
   public shared ({ caller }) func createInfoPost(
@@ -24,12 +25,27 @@ mixin (
     post.toPublic();
   };
 
-  /// Upvote or downvote an info post; updates aiTrustScore proportionally
+  /// Upvote or downvote an info post (temporal lock: account must be at least 7 days old)
   public shared ({ caller }) func voteInfoPost(
     postId : Common.InfoPostId,
     isUpvote : Bool,
   ) : async () {
+    // Ensure registered
+    ignore UserLib.ensureProfile(users, caller, "");
+    // Temporal lock check
+    if (UserLib.isNewAccountByPrincipal(users, caller)) {
+      return; // silently reject votes from new accounts
+    };
     InfoLib.voteInfoPost(posts, postId, isUpvote);
+    // Award reputation for upvoted posts
+    if (isUpvote) {
+      switch (posts.find(func(p : Types.InfoPost) : Bool = p.id == postId)) {
+        case (?p) {
+          UserLib.recordReputationChange(users, nextRepEntryId, p.authorPrincipal, 10, "Info post upvoted", ?caller);
+        };
+        case null {};
+      };
+    };
   };
 
   /// Mark post as verified or disputed — only the post author can do this
@@ -46,7 +62,7 @@ mixin (
         InfoLib.updateInfoPostStatus(posts, postId, status);
         // Award +10 reputation on verification
         if (status == #verified) {
-          UserLib.incrementReputation(users, p.authorPrincipal, 10);
+          UserLib.recordReputationChange(users, nextRepEntryId, p.authorPrincipal, 10, "Info post verified", ?caller);
         };
       };
     };

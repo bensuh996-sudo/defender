@@ -1,4 +1,12 @@
-import { c as createLucideIcon } from "./index-B7BsGDo3.js";
+import { d as createLucideIcon } from "./index-CoX6Df7O.js";
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$1 = [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]];
+const Check = createLucideIcon("check", __iconNode$1);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -16,5 +24,6 @@ const __iconNode = [
 ];
 const Star = createLucideIcon("star", __iconNode);
 export {
+  Check as C,
   Star as S
 };

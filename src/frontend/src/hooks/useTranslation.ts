@@ -159,9 +159,25 @@ const translations = {
   description: { pl: "Opis", en: "Description" },
 
   // Footer
-  footer_version: { pl: "Wersja 1.0.0-DEMO", en: "Version 1.0.0-DEMO" },
+  footer_version: { pl: "Wersja 12.0.0", en: "Version 12.0.0" },
   footer_emergency: { pl: "Zasoby awaryjne", en: "Emergency resources" },
   footer_built: { pl: "Zbudowano z Caffeine.ai", en: "Built with Caffeine.ai" },
+
+  // Civil Defence
+  nav_civil_defence: { pl: "Obrona Cywilna", en: "Civil Defence" },
+  civil_defence_title: { pl: "OBRONA CYWILNA", en: "CIVIL DEFENCE" },
+  civil_defence_subtitle: {
+    pl: "Procedury i zasady postępowania w sytuacjach kryzysowych",
+    en: "Procedures and guidelines for crisis situations",
+  },
+  civil_defence_warning: {
+    pl: "W razie rzeczywistego zagrożenia stosuj się do oficjalnych komunikatów władz",
+    en: "In case of real emergency, follow official government communications",
+  },
+  civil_defence_download: {
+    pl: "Pobierz oficjalny poradnik BBN",
+    en: "Download official BBN guide",
+  },
 } as const;
 
 export type TranslationKey = keyof typeof translations;

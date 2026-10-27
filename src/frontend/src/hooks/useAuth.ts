@@ -1,3 +1,4 @@
+// Defender Platform — Version 12 — Build 2026-04-22
 import { useUser } from "@/contexts/UserContext";
 import type { UserProfile } from "@/contexts/UserContext";
 import { useInternetIdentity } from "@caffeineai/core-infrastructure";

@@ -121,8 +121,36 @@ export interface AidPointPublic {
     timestamp: Timestamp;
     quantity: string;
 }
+export interface EndorsementPublic {
+    id: bigint;
+    endorserTier: ReputationTier;
+    timestamp: Timestamp;
+    endorseeId: UserId;
+    endorserId: UserId;
+}
+export interface PublicUserProfile {
+    principal: UserId;
+    reputationScore: bigint;
+    username: string;
+    flagsReceived: bigint;
+    tier: ReputationTier;
+    contributionCount: bigint;
+    isVerified: boolean;
+    isNewAccount: boolean;
+    accountAgeInDays: bigint;
+}
 export type DirectMessageId = bigint;
 export type InfoPostId = bigint;
+export interface AnomalyReportPublic {
+    id: bigint;
+    status: Variant_resolved_investigating_open;
+    affectedPrincipals: Array<UserId>;
+    patternType: AnomalyPattern;
+    detectedAt: Timestamp;
+    resolution?: string;
+    details: string;
+    severity: AnomalySeverity;
+}
 export interface DirectMessagePublic {
     id: DirectMessageId;
     content: string;
@@ -153,6 +181,15 @@ export interface MessagePublic {
 }
 export type ChannelId = bigint;
 export type AlertId = bigint;
+export interface UserFlagPublic {
+    id: bigint;
+    status: FlagStatus;
+    reporterId: UserId;
+    timestamp: Timestamp;
+    severity: FlagSeverity;
+    targetId: UserId;
+    reason: string;
+}
 export interface Channel {
     id: ChannelId;
     channelType: ChannelType;
@@ -169,6 +206,13 @@ export interface ResourceResponsePublic {
     timestamp: Timestamp;
     responseType: ResponseType;
     responderId: UserId;
+}
+export interface ReputationEntry {
+    id: bigint;
+    timestamp: Timestamp;
+    actorPrincipal?: UserId;
+    amount: bigint;
+    reason: string;
 }
 export interface UserProfilePublic {
     principal: UserId;
@@ -192,6 +236,15 @@ export interface InfoPostPublic {
     authorPrincipal: UserId;
 }
 export type MessageId = bigint;
+export interface VerifiedApplicationPublic {
+    id: bigint;
+    status: Variant_pending_approved_rejected;
+    appliedAt: Timestamp;
+    applicantId: UserId;
+    rejectionReason?: string;
+    reviewedAt?: Timestamp;
+    endorsementsCount: bigint;
+}
 export type ResourceId = bigint;
 export enum AlertSeverity {
     low = "low",
@@ -211,9 +264,25 @@ export enum AlertType {
     water = "water",
     medical = "medical"
 }
+export enum AnomalyPattern {
+    coordinatedAttack = "coordinatedAttack",
+    simultaneousActivation = "simultaneousActivation",
+    massSubmission = "massSubmission",
+    identicalContent = "identicalContent"
+}
 export enum ChannelType {
     public_ = "public",
     restricted = "restricted"
+}
+export enum FlagSeverity {
+    low = "low",
+    high = "high",
+    medium = "medium"
+}
+export enum FlagStatus {
+    pending = "pending",
+    overturned = "overturned",
+    confirmed = "confirmed"
 }
 export enum InfoPostStatus {
     verified = "verified",
@@ -225,6 +294,7 @@ export enum OfferType {
     request = "request"
 }
 export enum ReputationTier {
+    verified = "verified",
     bronze = "bronze",
     gold = "gold",
     silver = "silver"
@@ -250,21 +320,46 @@ export enum Variant_exhausted_available_limited {
     available = "available",
     limited = "limited"
 }
+export enum Variant_pending_approved_rejected {
+    pending = "pending",
+    approved = "approved",
+    rejected = "rejected"
+}
+export enum Variant_resolved_investigating_open {
+    resolved = "resolved",
+    investigating = "investigating",
+    open = "open"
+}
 export interface backendInterface {
+    analyzeActivityPatterns(): Promise<string>;
+    approveVerified(applicantId: UserId): Promise<string>;
     createAidPoint(aidType: ResourceType, quantity: string, lat: number, lng: number, contactInfo: string): Promise<AidPointPublic>;
     createAlert(title: string, description: string, alertType: AlertType, severity: AlertSeverity, location: string, source: string): Promise<AlertPublic>;
     createChannel(name: string, description: string, channelType: ChannelType): Promise<Channel>;
     createInfoPost(title: string, content: string, source: string): Promise<InfoPostPublic>;
     createResource(resourceType: ResourceType, quantity: string, location: string, description: string, offerType: OfferType): Promise<ResourcePublic>;
+    endorseUser(targetId: UserId, message: string): Promise<string>;
+    flagUser(targetId: UserId, reason: string, severity: FlagSeverity): Promise<bigint>;
     getAlert(alertId: AlertId): Promise<AlertPublic | null>;
+    getAnomalyReports(): Promise<Array<AnomalyReportPublic>>;
     getDirectThreadMessages(otherUser: UserId): Promise<Array<DirectMessagePublic>>;
+    getEndorsementRequests(): Promise<Array<EndorsementPublic>>;
+    getFlagsAgainst(userId: UserId): Promise<Array<UserFlagPublic>>;
     getMessages(channelId: ChannelId, offset: bigint, limit: bigint): Promise<Array<MessagePublic>>;
+    getMyEndorsements(): Promise<Array<EndorsementPublic>>;
+    getMyEndorsementsGiven(): Promise<Array<EndorsementPublic>>;
+    getMyFlags(): Promise<Array<UserFlagPublic>>;
+    getMyFlagsGiven(): Promise<Array<UserFlagPublic>>;
     getMyProfile(): Promise<UserProfilePublic | null>;
+    getMyReputationLog(): Promise<Array<ReputationEntry>>;
     getMyResourceNotifications(): Promise<Array<ResourceResponsePublic>>;
     getMyThreads(): Promise<Array<ThreadSummary>>;
+    getPendingVerifiedApplications(): Promise<Array<VerifiedApplicationPublic>>;
+    getPublicProfile(userId: UserId): Promise<PublicUserProfile | null>;
     getUnreadDirectMessageCount(): Promise<bigint>;
     getUnreadNotificationCount(): Promise<bigint>;
     getUserProfile(principal: UserId): Promise<UserProfilePublic | null>;
+    isNewAccount(): Promise<boolean>;
     listAidPoints(): Promise<Array<AidPointPublic>>;
     listAlerts(): Promise<Array<AlertPublic>>;
     listChannels(): Promise<Array<Channel>>;
@@ -275,7 +370,11 @@ export interface backendInterface {
     markNotificationRead(responseId: ResponseId): Promise<void>;
     moderateMessage(messageId: MessageId): Promise<void>;
     registerOrUpdateProfile(username: string): Promise<UserProfilePublic>;
+    rejectVerified(applicantId: UserId, reason: string): Promise<string>;
+    requestVerified(): Promise<string>;
     resolveAlert(alertId: AlertId): Promise<void>;
+    resolveAnomalyReport(reportId: bigint, resolution: string): Promise<string>;
+    resolveFlag(flagId: bigint, confirmed: boolean): Promise<void>;
     respondToResource(resourceId: ResourceId, responseType: ResponseType, message: string): Promise<ResourceResponsePublic>;
     sendDirectMessage(recipient: UserId, content: string): Promise<DirectMessagePublic>;
     sendMessage(channelId: ChannelId, content: string): Promise<MessagePublic>;
@@ -284,9 +383,37 @@ export interface backendInterface {
     updateResourceStatus(resourceId: ResourceId, status: ResourceStatus): Promise<void>;
     voteInfoPost(postId: InfoPostId, isUpvote: boolean): Promise<void>;
 }
-import type { AidPointId as _AidPointId, AidPointPublic as _AidPointPublic, AlertId as _AlertId, AlertPublic as _AlertPublic, AlertSeverity as _AlertSeverity, AlertStatus as _AlertStatus, AlertType as _AlertType, Channel as _Channel, ChannelId as _ChannelId, ChannelType as _ChannelType, InfoPostId as _InfoPostId, InfoPostPublic as _InfoPostPublic, InfoPostStatus as _InfoPostStatus, OfferType as _OfferType, ReputationTier as _ReputationTier, ResourceId as _ResourceId, ResourcePublic as _ResourcePublic, ResourceResponsePublic as _ResourceResponsePublic, ResourceStatus as _ResourceStatus, ResourceType as _ResourceType, ResponseId as _ResponseId, ResponseType as _ResponseType, Timestamp as _Timestamp, UserId as _UserId, UserProfilePublic as _UserProfilePublic } from "./declarations/backend.did.d.ts";
+import type { AidPointId as _AidPointId, AidPointPublic as _AidPointPublic, AlertId as _AlertId, AlertPublic as _AlertPublic, AlertSeverity as _AlertSeverity, AlertStatus as _AlertStatus, AlertType as _AlertType, AnomalyPattern as _AnomalyPattern, AnomalyReportPublic as _AnomalyReportPublic, AnomalySeverity as _AnomalySeverity, Channel as _Channel, ChannelId as _ChannelId, ChannelType as _ChannelType, EndorsementPublic as _EndorsementPublic, FlagSeverity as _FlagSeverity, FlagStatus as _FlagStatus, InfoPostId as _InfoPostId, InfoPostPublic as _InfoPostPublic, InfoPostStatus as _InfoPostStatus, OfferType as _OfferType, PublicUserProfile as _PublicUserProfile, ReputationEntry as _ReputationEntry, ReputationTier as _ReputationTier, ResourceId as _ResourceId, ResourcePublic as _ResourcePublic, ResourceResponsePublic as _ResourceResponsePublic, ResourceStatus as _ResourceStatus, ResourceType as _ResourceType, ResponseId as _ResponseId, ResponseType as _ResponseType, Timestamp as _Timestamp, UserFlagPublic as _UserFlagPublic, UserId as _UserId, UserProfilePublic as _UserProfilePublic, VerifiedApplicationPublic as _VerifiedApplicationPublic } from "./declarations/backend.did.d.ts";
 export class Backend implements backendInterface {
     constructor(private actor: ActorSubclass<_SERVICE>, private _uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, private _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, private processError?: (error: unknown) => never){}
+    async analyzeActivityPatterns(): Promise<string> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.analyzeActivityPatterns();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.analyzeActivityPatterns();
+            return result;
+        }
+    }
+    async approveVerified(arg0: UserId): Promise<string> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.approveVerified(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.approveVerified(arg0);
+            return result;
+        }
+    }
     async createAidPoint(arg0: ResourceType, arg1: string, arg2: number, arg3: number, arg4: string): Promise<AidPointPublic> {
         if (this.processError) {
             try {
@@ -357,18 +484,60 @@ export class Backend implements backendInterface {
             return from_candid_ResourcePublic_n31(this._uploadFile, this._downloadFile, result);
         }
     }
+    async endorseUser(arg0: UserId, arg1: string): Promise<string> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.endorseUser(arg0, arg1);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.endorseUser(arg0, arg1);
+            return result;
+        }
+    }
+    async flagUser(arg0: UserId, arg1: string, arg2: FlagSeverity): Promise<bigint> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.flagUser(arg0, arg1, to_candid_FlagSeverity_n38(this._uploadFile, this._downloadFile, arg2));
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.flagUser(arg0, arg1, to_candid_FlagSeverity_n38(this._uploadFile, this._downloadFile, arg2));
+            return result;
+        }
+    }
     async getAlert(arg0: AlertId): Promise<AlertPublic | null> {
         if (this.processError) {
             try {
                 const result = await this.actor.getAlert(arg0);
-                return from_candid_opt_n38(this._uploadFile, this._downloadFile, result);
+                return from_candid_opt_n40(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getAlert(arg0);
-            return from_candid_opt_n38(this._uploadFile, this._downloadFile, result);
+            return from_candid_opt_n40(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getAnomalyReports(): Promise<Array<AnomalyReportPublic>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getAnomalyReports();
+                return from_candid_vec_n41(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getAnomalyReports();
+            return from_candid_vec_n41(this._uploadFile, this._downloadFile, result);
         }
     }
     async getDirectThreadMessages(arg0: UserId): Promise<Array<DirectMessagePublic>> {
@@ -385,6 +554,34 @@ export class Backend implements backendInterface {
             return result;
         }
     }
+    async getEndorsementRequests(): Promise<Array<EndorsementPublic>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getEndorsementRequests();
+                return from_candid_vec_n49(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getEndorsementRequests();
+            return from_candid_vec_n49(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getFlagsAgainst(arg0: UserId): Promise<Array<UserFlagPublic>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getFlagsAgainst(arg0);
+                return from_candid_vec_n54(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getFlagsAgainst(arg0);
+            return from_candid_vec_n54(this._uploadFile, this._downloadFile, result);
+        }
+    }
     async getMessages(arg0: ChannelId, arg1: bigint, arg2: bigint): Promise<Array<MessagePublic>> {
         if (this.processError) {
             try {
@@ -399,32 +596,102 @@ export class Backend implements backendInterface {
             return result;
         }
     }
+    async getMyEndorsements(): Promise<Array<EndorsementPublic>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getMyEndorsements();
+                return from_candid_vec_n49(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getMyEndorsements();
+            return from_candid_vec_n49(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getMyEndorsementsGiven(): Promise<Array<EndorsementPublic>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getMyEndorsementsGiven();
+                return from_candid_vec_n49(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getMyEndorsementsGiven();
+            return from_candid_vec_n49(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getMyFlags(): Promise<Array<UserFlagPublic>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getMyFlags();
+                return from_candid_vec_n54(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getMyFlags();
+            return from_candid_vec_n54(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getMyFlagsGiven(): Promise<Array<UserFlagPublic>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getMyFlagsGiven();
+                return from_candid_vec_n54(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getMyFlagsGiven();
+            return from_candid_vec_n54(this._uploadFile, this._downloadFile, result);
+        }
+    }
     async getMyProfile(): Promise<UserProfilePublic | null> {
         if (this.processError) {
             try {
                 const result = await this.actor.getMyProfile();
-                return from_candid_opt_n39(this._uploadFile, this._downloadFile, result);
+                return from_candid_opt_n61(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getMyProfile();
-            return from_candid_opt_n39(this._uploadFile, this._downloadFile, result);
+            return from_candid_opt_n61(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getMyReputationLog(): Promise<Array<ReputationEntry>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getMyReputationLog();
+                return from_candid_vec_n64(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getMyReputationLog();
+            return from_candid_vec_n64(this._uploadFile, this._downloadFile, result);
         }
     }
     async getMyResourceNotifications(): Promise<Array<ResourceResponsePublic>> {
         if (this.processError) {
             try {
                 const result = await this.actor.getMyResourceNotifications();
-                return from_candid_vec_n44(this._uploadFile, this._downloadFile, result);
+                return from_candid_vec_n68(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getMyResourceNotifications();
-            return from_candid_vec_n44(this._uploadFile, this._downloadFile, result);
+            return from_candid_vec_n68(this._uploadFile, this._downloadFile, result);
         }
     }
     async getMyThreads(): Promise<Array<ThreadSummary>> {
@@ -439,6 +706,34 @@ export class Backend implements backendInterface {
         } else {
             const result = await this.actor.getMyThreads();
             return result;
+        }
+    }
+    async getPendingVerifiedApplications(): Promise<Array<VerifiedApplicationPublic>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getPendingVerifiedApplications();
+                return from_candid_vec_n73(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getPendingVerifiedApplications();
+            return from_candid_vec_n73(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getPublicProfile(arg0: UserId): Promise<PublicUserProfile | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getPublicProfile(arg0);
+                return from_candid_opt_n78(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getPublicProfile(arg0);
+            return from_candid_opt_n78(this._uploadFile, this._downloadFile, result);
         }
     }
     async getUnreadDirectMessageCount(): Promise<bigint> {
@@ -473,98 +768,112 @@ export class Backend implements backendInterface {
         if (this.processError) {
             try {
                 const result = await this.actor.getUserProfile(arg0);
-                return from_candid_opt_n39(this._uploadFile, this._downloadFile, result);
+                return from_candid_opt_n61(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getUserProfile(arg0);
-            return from_candid_opt_n39(this._uploadFile, this._downloadFile, result);
+            return from_candid_opt_n61(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async isNewAccount(): Promise<boolean> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.isNewAccount();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.isNewAccount();
+            return result;
         }
     }
     async listAidPoints(): Promise<Array<AidPointPublic>> {
         if (this.processError) {
             try {
                 const result = await this.actor.listAidPoints();
-                return from_candid_vec_n49(this._uploadFile, this._downloadFile, result);
+                return from_candid_vec_n81(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.listAidPoints();
-            return from_candid_vec_n49(this._uploadFile, this._downloadFile, result);
+            return from_candid_vec_n81(this._uploadFile, this._downloadFile, result);
         }
     }
     async listAlerts(): Promise<Array<AlertPublic>> {
         if (this.processError) {
             try {
                 const result = await this.actor.listAlerts();
-                return from_candid_vec_n50(this._uploadFile, this._downloadFile, result);
+                return from_candid_vec_n82(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.listAlerts();
-            return from_candid_vec_n50(this._uploadFile, this._downloadFile, result);
+            return from_candid_vec_n82(this._uploadFile, this._downloadFile, result);
         }
     }
     async listChannels(): Promise<Array<Channel>> {
         if (this.processError) {
             try {
                 const result = await this.actor.listChannels();
-                return from_candid_vec_n51(this._uploadFile, this._downloadFile, result);
+                return from_candid_vec_n83(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.listChannels();
-            return from_candid_vec_n51(this._uploadFile, this._downloadFile, result);
+            return from_candid_vec_n83(this._uploadFile, this._downloadFile, result);
         }
     }
     async listInfoPosts(): Promise<Array<InfoPostPublic>> {
         if (this.processError) {
             try {
                 const result = await this.actor.listInfoPosts();
-                return from_candid_vec_n52(this._uploadFile, this._downloadFile, result);
+                return from_candid_vec_n84(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.listInfoPosts();
-            return from_candid_vec_n52(this._uploadFile, this._downloadFile, result);
+            return from_candid_vec_n84(this._uploadFile, this._downloadFile, result);
         }
     }
     async listResourceResponses(arg0: ResourceId): Promise<Array<ResourceResponsePublic>> {
         if (this.processError) {
             try {
                 const result = await this.actor.listResourceResponses(arg0);
-                return from_candid_vec_n44(this._uploadFile, this._downloadFile, result);
+                return from_candid_vec_n68(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.listResourceResponses(arg0);
-            return from_candid_vec_n44(this._uploadFile, this._downloadFile, result);
+            return from_candid_vec_n68(this._uploadFile, this._downloadFile, result);
         }
     }
     async listResources(arg0: ResourceType | null, arg1: OfferType | null): Promise<Array<ResourcePublic>> {
         if (this.processError) {
             try {
-                const result = await this.actor.listResources(to_candid_opt_n53(this._uploadFile, this._downloadFile, arg0), to_candid_opt_n54(this._uploadFile, this._downloadFile, arg1));
-                return from_candid_vec_n55(this._uploadFile, this._downloadFile, result);
+                const result = await this.actor.listResources(to_candid_opt_n85(this._uploadFile, this._downloadFile, arg0), to_candid_opt_n86(this._uploadFile, this._downloadFile, arg1));
+                return from_candid_vec_n87(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.listResources(to_candid_opt_n53(this._uploadFile, this._downloadFile, arg0), to_candid_opt_n54(this._uploadFile, this._downloadFile, arg1));
-            return from_candid_vec_n55(this._uploadFile, this._downloadFile, result);
+            const result = await this.actor.listResources(to_candid_opt_n85(this._uploadFile, this._downloadFile, arg0), to_candid_opt_n86(this._uploadFile, this._downloadFile, arg1));
+            return from_candid_vec_n87(this._uploadFile, this._downloadFile, result);
         }
     }
     async markDirectMessageRead(arg0: DirectMessageId): Promise<void> {
@@ -613,14 +922,42 @@ export class Backend implements backendInterface {
         if (this.processError) {
             try {
                 const result = await this.actor.registerOrUpdateProfile(arg0);
-                return from_candid_UserProfilePublic_n40(this._uploadFile, this._downloadFile, result);
+                return from_candid_UserProfilePublic_n62(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.registerOrUpdateProfile(arg0);
-            return from_candid_UserProfilePublic_n40(this._uploadFile, this._downloadFile, result);
+            return from_candid_UserProfilePublic_n62(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async rejectVerified(arg0: UserId, arg1: string): Promise<string> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.rejectVerified(arg0, arg1);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.rejectVerified(arg0, arg1);
+            return result;
+        }
+    }
+    async requestVerified(): Promise<string> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.requestVerified();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.requestVerified();
+            return result;
         }
     }
     async resolveAlert(arg0: AlertId): Promise<void> {
@@ -637,18 +974,46 @@ export class Backend implements backendInterface {
             return result;
         }
     }
-    async respondToResource(arg0: ResourceId, arg1: ResponseType, arg2: string): Promise<ResourceResponsePublic> {
+    async resolveAnomalyReport(arg0: bigint, arg1: string): Promise<string> {
         if (this.processError) {
             try {
-                const result = await this.actor.respondToResource(arg0, to_candid_ResponseType_n56(this._uploadFile, this._downloadFile, arg1), arg2);
-                return from_candid_ResourceResponsePublic_n45(this._uploadFile, this._downloadFile, result);
+                const result = await this.actor.resolveAnomalyReport(arg0, arg1);
+                return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.respondToResource(arg0, to_candid_ResponseType_n56(this._uploadFile, this._downloadFile, arg1), arg2);
-            return from_candid_ResourceResponsePublic_n45(this._uploadFile, this._downloadFile, result);
+            const result = await this.actor.resolveAnomalyReport(arg0, arg1);
+            return result;
+        }
+    }
+    async resolveFlag(arg0: bigint, arg1: boolean): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.resolveFlag(arg0, arg1);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.resolveFlag(arg0, arg1);
+            return result;
+        }
+    }
+    async respondToResource(arg0: ResourceId, arg1: ResponseType, arg2: string): Promise<ResourceResponsePublic> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.respondToResource(arg0, to_candid_ResponseType_n88(this._uploadFile, this._downloadFile, arg1), arg2);
+                return from_candid_ResourceResponsePublic_n69(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.respondToResource(arg0, to_candid_ResponseType_n88(this._uploadFile, this._downloadFile, arg1), arg2);
+            return from_candid_ResourceResponsePublic_n69(this._uploadFile, this._downloadFile, result);
         }
     }
     async sendDirectMessage(arg0: UserId, arg1: string): Promise<DirectMessagePublic> {
@@ -682,42 +1047,42 @@ export class Backend implements backendInterface {
     async updateAidPointStatus(arg0: AidPointId, arg1: Variant_exhausted_available_limited): Promise<void> {
         if (this.processError) {
             try {
-                const result = await this.actor.updateAidPointStatus(arg0, to_candid_variant_n58(this._uploadFile, this._downloadFile, arg1));
+                const result = await this.actor.updateAidPointStatus(arg0, to_candid_variant_n90(this._uploadFile, this._downloadFile, arg1));
                 return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.updateAidPointStatus(arg0, to_candid_variant_n58(this._uploadFile, this._downloadFile, arg1));
+            const result = await this.actor.updateAidPointStatus(arg0, to_candid_variant_n90(this._uploadFile, this._downloadFile, arg1));
             return result;
         }
     }
     async updateInfoPostStatus(arg0: InfoPostId, arg1: InfoPostStatus): Promise<void> {
         if (this.processError) {
             try {
-                const result = await this.actor.updateInfoPostStatus(arg0, to_candid_InfoPostStatus_n59(this._uploadFile, this._downloadFile, arg1));
+                const result = await this.actor.updateInfoPostStatus(arg0, to_candid_InfoPostStatus_n91(this._uploadFile, this._downloadFile, arg1));
                 return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.updateInfoPostStatus(arg0, to_candid_InfoPostStatus_n59(this._uploadFile, this._downloadFile, arg1));
+            const result = await this.actor.updateInfoPostStatus(arg0, to_candid_InfoPostStatus_n91(this._uploadFile, this._downloadFile, arg1));
             return result;
         }
     }
     async updateResourceStatus(arg0: ResourceId, arg1: ResourceStatus): Promise<void> {
         if (this.processError) {
             try {
-                const result = await this.actor.updateResourceStatus(arg0, to_candid_ResourceStatus_n61(this._uploadFile, this._downloadFile, arg1));
+                const result = await this.actor.updateResourceStatus(arg0, to_candid_ResourceStatus_n93(this._uploadFile, this._downloadFile, arg1));
                 return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.updateResourceStatus(arg0, to_candid_ResourceStatus_n61(this._uploadFile, this._downloadFile, arg1));
+            const result = await this.actor.updateResourceStatus(arg0, to_candid_ResourceStatus_n93(this._uploadFile, this._downloadFile, arg1));
             return result;
         }
     }
@@ -751,11 +1116,29 @@ function from_candid_AlertStatus_n12(_uploadFile: (file: ExternalBlob) => Promis
 function from_candid_AlertType_n14(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _AlertType): AlertType {
     return from_candid_variant_n15(_uploadFile, _downloadFile, value);
 }
+function from_candid_AnomalyPattern_n45(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _AnomalyPattern): AnomalyPattern {
+    return from_candid_variant_n46(_uploadFile, _downloadFile, value);
+}
+function from_candid_AnomalyReportPublic_n42(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _AnomalyReportPublic): AnomalyReportPublic {
+    return from_candid_record_n43(_uploadFile, _downloadFile, value);
+}
+function from_candid_AnomalySeverity_n48(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _AnomalySeverity): AnomalySeverity {
+    return from_candid_variant_n17(_uploadFile, _downloadFile, value);
+}
 function from_candid_ChannelType_n22(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ChannelType): ChannelType {
     return from_candid_variant_n23(_uploadFile, _downloadFile, value);
 }
 function from_candid_Channel_n20(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Channel): Channel {
     return from_candid_record_n21(_uploadFile, _downloadFile, value);
+}
+function from_candid_EndorsementPublic_n50(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _EndorsementPublic): EndorsementPublic {
+    return from_candid_record_n51(_uploadFile, _downloadFile, value);
+}
+function from_candid_FlagSeverity_n59(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _FlagSeverity): FlagSeverity {
+    return from_candid_variant_n60(_uploadFile, _downloadFile, value);
+}
+function from_candid_FlagStatus_n57(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _FlagStatus): FlagStatus {
+    return from_candid_variant_n58(_uploadFile, _downloadFile, value);
 }
 function from_candid_InfoPostPublic_n24(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _InfoPostPublic): InfoPostPublic {
     return from_candid_record_n25(_uploadFile, _downloadFile, value);
@@ -766,14 +1149,20 @@ function from_candid_InfoPostStatus_n26(_uploadFile: (file: ExternalBlob) => Pro
 function from_candid_OfferType_n35(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _OfferType): OfferType {
     return from_candid_variant_n36(_uploadFile, _downloadFile, value);
 }
-function from_candid_ReputationTier_n42(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ReputationTier): ReputationTier {
-    return from_candid_variant_n43(_uploadFile, _downloadFile, value);
+function from_candid_PublicUserProfile_n79(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _PublicUserProfile): PublicUserProfile {
+    return from_candid_record_n80(_uploadFile, _downloadFile, value);
+}
+function from_candid_ReputationEntry_n65(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ReputationEntry): ReputationEntry {
+    return from_candid_record_n66(_uploadFile, _downloadFile, value);
+}
+function from_candid_ReputationTier_n52(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ReputationTier): ReputationTier {
+    return from_candid_variant_n53(_uploadFile, _downloadFile, value);
 }
 function from_candid_ResourcePublic_n31(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ResourcePublic): ResourcePublic {
     return from_candid_record_n32(_uploadFile, _downloadFile, value);
 }
-function from_candid_ResourceResponsePublic_n45(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ResourceResponsePublic): ResourceResponsePublic {
-    return from_candid_record_n46(_uploadFile, _downloadFile, value);
+function from_candid_ResourceResponsePublic_n69(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ResourceResponsePublic): ResourceResponsePublic {
+    return from_candid_record_n70(_uploadFile, _downloadFile, value);
 }
 function from_candid_ResourceStatus_n33(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ResourceStatus): ResourceStatus {
     return from_candid_variant_n34(_uploadFile, _downloadFile, value);
@@ -781,17 +1170,35 @@ function from_candid_ResourceStatus_n33(_uploadFile: (file: ExternalBlob) => Pro
 function from_candid_ResourceType_n37(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ResourceType): ResourceType {
     return from_candid_variant_n5(_uploadFile, _downloadFile, value);
 }
-function from_candid_ResponseType_n47(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ResponseType): ResponseType {
-    return from_candid_variant_n48(_uploadFile, _downloadFile, value);
+function from_candid_ResponseType_n71(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ResponseType): ResponseType {
+    return from_candid_variant_n72(_uploadFile, _downloadFile, value);
 }
-function from_candid_UserProfilePublic_n40(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _UserProfilePublic): UserProfilePublic {
-    return from_candid_record_n41(_uploadFile, _downloadFile, value);
+function from_candid_UserFlagPublic_n55(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _UserFlagPublic): UserFlagPublic {
+    return from_candid_record_n56(_uploadFile, _downloadFile, value);
 }
-function from_candid_opt_n38(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_AlertPublic]): AlertPublic | null {
+function from_candid_UserProfilePublic_n62(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _UserProfilePublic): UserProfilePublic {
+    return from_candid_record_n63(_uploadFile, _downloadFile, value);
+}
+function from_candid_VerifiedApplicationPublic_n74(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _VerifiedApplicationPublic): VerifiedApplicationPublic {
+    return from_candid_record_n75(_uploadFile, _downloadFile, value);
+}
+function from_candid_opt_n40(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_AlertPublic]): AlertPublic | null {
     return value.length === 0 ? null : from_candid_AlertPublic_n10(_uploadFile, _downloadFile, value[0]);
 }
-function from_candid_opt_n39(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_UserProfilePublic]): UserProfilePublic | null {
-    return value.length === 0 ? null : from_candid_UserProfilePublic_n40(_uploadFile, _downloadFile, value[0]);
+function from_candid_opt_n47(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [string]): string | null {
+    return value.length === 0 ? null : value[0];
+}
+function from_candid_opt_n61(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_UserProfilePublic]): UserProfilePublic | null {
+    return value.length === 0 ? null : from_candid_UserProfilePublic_n62(_uploadFile, _downloadFile, value[0]);
+}
+function from_candid_opt_n67(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_UserId]): UserId | null {
+    return value.length === 0 ? null : value[0];
+}
+function from_candid_opt_n77(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Timestamp]): Timestamp | null {
+    return value.length === 0 ? null : value[0];
+}
+function from_candid_opt_n78(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_PublicUserProfile]): PublicUserProfile | null {
+    return value.length === 0 ? null : from_candid_PublicUserProfile_n79(_uploadFile, _downloadFile, value[0]);
 }
 function from_candid_record_n11(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     id: _AlertId;
@@ -970,7 +1377,91 @@ function from_candid_record_n32(_uploadFile: (file: ExternalBlob) => Promise<Uin
         location: value.location
     };
 }
-function from_candid_record_n41(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_record_n43(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    id: bigint;
+    status: {
+        resolved: null;
+    } | {
+        investigating: null;
+    } | {
+        open: null;
+    };
+    affectedPrincipals: Array<_UserId>;
+    patternType: _AnomalyPattern;
+    detectedAt: _Timestamp;
+    resolution: [] | [string];
+    details: string;
+    severity: _AnomalySeverity;
+}): {
+    id: bigint;
+    status: Variant_resolved_investigating_open;
+    affectedPrincipals: Array<UserId>;
+    patternType: AnomalyPattern;
+    detectedAt: Timestamp;
+    resolution?: string;
+    details: string;
+    severity: AnomalySeverity;
+} {
+    return {
+        id: value.id,
+        status: from_candid_variant_n44(_uploadFile, _downloadFile, value.status),
+        affectedPrincipals: value.affectedPrincipals,
+        patternType: from_candid_AnomalyPattern_n45(_uploadFile, _downloadFile, value.patternType),
+        detectedAt: value.detectedAt,
+        resolution: record_opt_to_undefined(from_candid_opt_n47(_uploadFile, _downloadFile, value.resolution)),
+        details: value.details,
+        severity: from_candid_AnomalySeverity_n48(_uploadFile, _downloadFile, value.severity)
+    };
+}
+function from_candid_record_n51(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    id: bigint;
+    endorserTier: _ReputationTier;
+    timestamp: _Timestamp;
+    endorseeId: _UserId;
+    endorserId: _UserId;
+}): {
+    id: bigint;
+    endorserTier: ReputationTier;
+    timestamp: Timestamp;
+    endorseeId: UserId;
+    endorserId: UserId;
+} {
+    return {
+        id: value.id,
+        endorserTier: from_candid_ReputationTier_n52(_uploadFile, _downloadFile, value.endorserTier),
+        timestamp: value.timestamp,
+        endorseeId: value.endorseeId,
+        endorserId: value.endorserId
+    };
+}
+function from_candid_record_n56(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    id: bigint;
+    status: _FlagStatus;
+    reporterId: _UserId;
+    timestamp: _Timestamp;
+    severity: _FlagSeverity;
+    targetId: _UserId;
+    reason: string;
+}): {
+    id: bigint;
+    status: FlagStatus;
+    reporterId: UserId;
+    timestamp: Timestamp;
+    severity: FlagSeverity;
+    targetId: UserId;
+    reason: string;
+} {
+    return {
+        id: value.id,
+        status: from_candid_FlagStatus_n57(_uploadFile, _downloadFile, value.status),
+        reporterId: value.reporterId,
+        timestamp: value.timestamp,
+        severity: from_candid_FlagSeverity_n59(_uploadFile, _downloadFile, value.severity),
+        targetId: value.targetId,
+        reason: value.reason
+    };
+}
+function from_candid_record_n63(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     principal: _UserId;
     reputationScore: bigint;
     username: string;
@@ -990,11 +1481,32 @@ function from_candid_record_n41(_uploadFile: (file: ExternalBlob) => Promise<Uin
         reputationScore: value.reputationScore,
         username: value.username,
         createdAt: value.createdAt,
-        tier: from_candid_ReputationTier_n42(_uploadFile, _downloadFile, value.tier),
+        tier: from_candid_ReputationTier_n52(_uploadFile, _downloadFile, value.tier),
         contributionCount: value.contributionCount
     };
 }
-function from_candid_record_n46(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_record_n66(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    id: bigint;
+    timestamp: _Timestamp;
+    actorPrincipal: [] | [_UserId];
+    amount: bigint;
+    reason: string;
+}): {
+    id: bigint;
+    timestamp: Timestamp;
+    actorPrincipal?: UserId;
+    amount: bigint;
+    reason: string;
+} {
+    return {
+        id: value.id,
+        timestamp: value.timestamp,
+        actorPrincipal: record_opt_to_undefined(from_candid_opt_n67(_uploadFile, _downloadFile, value.actorPrincipal)),
+        amount: value.amount,
+        reason: value.reason
+    };
+}
+function from_candid_record_n70(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     id: _ResponseId;
     resourceId: _ResourceId;
     isRead: boolean;
@@ -1017,8 +1529,74 @@ function from_candid_record_n46(_uploadFile: (file: ExternalBlob) => Promise<Uin
         isRead: value.isRead,
         message: value.message,
         timestamp: value.timestamp,
-        responseType: from_candid_ResponseType_n47(_uploadFile, _downloadFile, value.responseType),
+        responseType: from_candid_ResponseType_n71(_uploadFile, _downloadFile, value.responseType),
         responderId: value.responderId
+    };
+}
+function from_candid_record_n75(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    id: bigint;
+    status: {
+        pending: null;
+    } | {
+        approved: null;
+    } | {
+        rejected: null;
+    };
+    appliedAt: _Timestamp;
+    applicantId: _UserId;
+    rejectionReason: [] | [string];
+    reviewedAt: [] | [_Timestamp];
+    endorsementsCount: bigint;
+}): {
+    id: bigint;
+    status: Variant_pending_approved_rejected;
+    appliedAt: Timestamp;
+    applicantId: UserId;
+    rejectionReason?: string;
+    reviewedAt?: Timestamp;
+    endorsementsCount: bigint;
+} {
+    return {
+        id: value.id,
+        status: from_candid_variant_n76(_uploadFile, _downloadFile, value.status),
+        appliedAt: value.appliedAt,
+        applicantId: value.applicantId,
+        rejectionReason: record_opt_to_undefined(from_candid_opt_n47(_uploadFile, _downloadFile, value.rejectionReason)),
+        reviewedAt: record_opt_to_undefined(from_candid_opt_n77(_uploadFile, _downloadFile, value.reviewedAt)),
+        endorsementsCount: value.endorsementsCount
+    };
+}
+function from_candid_record_n80(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    principal: _UserId;
+    reputationScore: bigint;
+    username: string;
+    flagsReceived: bigint;
+    tier: _ReputationTier;
+    contributionCount: bigint;
+    isVerified: boolean;
+    isNewAccount: boolean;
+    accountAgeInDays: bigint;
+}): {
+    principal: UserId;
+    reputationScore: bigint;
+    username: string;
+    flagsReceived: bigint;
+    tier: ReputationTier;
+    contributionCount: bigint;
+    isVerified: boolean;
+    isNewAccount: boolean;
+    accountAgeInDays: bigint;
+} {
+    return {
+        principal: value.principal,
+        reputationScore: value.reputationScore,
+        username: value.username,
+        flagsReceived: value.flagsReceived,
+        tier: from_candid_ReputationTier_n52(_uploadFile, _downloadFile, value.tier),
+        contributionCount: value.contributionCount,
+        isVerified: value.isVerified,
+        isNewAccount: value.isNewAccount,
+        accountAgeInDays: value.accountAgeInDays
     };
 }
 function from_candid_variant_n13(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
@@ -1095,25 +1673,25 @@ function from_candid_variant_n4(_uploadFile: (file: ExternalBlob) => Promise<Uin
 }): Variant_exhausted_available_limited {
     return "exhausted" in value ? Variant_exhausted_available_limited.exhausted : "available" in value ? Variant_exhausted_available_limited.available : "limited" in value ? Variant_exhausted_available_limited.limited : value;
 }
-function from_candid_variant_n43(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
-    bronze: null;
+function from_candid_variant_n44(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    resolved: null;
 } | {
-    gold: null;
+    investigating: null;
 } | {
-    silver: null;
-}): ReputationTier {
-    return "bronze" in value ? ReputationTier.bronze : "gold" in value ? ReputationTier.gold : "silver" in value ? ReputationTier.silver : value;
+    open: null;
+}): Variant_resolved_investigating_open {
+    return "resolved" in value ? Variant_resolved_investigating_open.resolved : "investigating" in value ? Variant_resolved_investigating_open.investigating : "open" in value ? Variant_resolved_investigating_open.open : value;
 }
-function from_candid_variant_n48(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
-    requesting: null;
+function from_candid_variant_n46(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    coordinatedAttack: null;
 } | {
-    canHelp: null;
+    simultaneousActivation: null;
 } | {
-    offering: null;
+    massSubmission: null;
 } | {
-    interested: null;
-}): ResponseType {
-    return "requesting" in value ? ResponseType.requesting : "canHelp" in value ? ResponseType.canHelp : "offering" in value ? ResponseType.offering : "interested" in value ? ResponseType.interested : value;
+    identicalContent: null;
+}): AnomalyPattern {
+    return "coordinatedAttack" in value ? AnomalyPattern.coordinatedAttack : "simultaneousActivation" in value ? AnomalyPattern.simultaneousActivation : "massSubmission" in value ? AnomalyPattern.massSubmission : "identicalContent" in value ? AnomalyPattern.identicalContent : value;
 }
 function from_candid_variant_n5(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     food: null;
@@ -1124,22 +1702,86 @@ function from_candid_variant_n5(_uploadFile: (file: ExternalBlob) => Promise<Uin
 }): ResourceType {
     return "food" in value ? ResourceType.food : "shelter" in value ? ResourceType.shelter : "water" in value ? ResourceType.water : value;
 }
-function from_candid_vec_n44(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_ResourceResponsePublic>): Array<ResourceResponsePublic> {
-    return value.map((x)=>from_candid_ResourceResponsePublic_n45(_uploadFile, _downloadFile, x));
+function from_candid_variant_n53(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    verified: null;
+} | {
+    bronze: null;
+} | {
+    gold: null;
+} | {
+    silver: null;
+}): ReputationTier {
+    return "verified" in value ? ReputationTier.verified : "bronze" in value ? ReputationTier.bronze : "gold" in value ? ReputationTier.gold : "silver" in value ? ReputationTier.silver : value;
 }
-function from_candid_vec_n49(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_AidPointPublic>): Array<AidPointPublic> {
+function from_candid_variant_n58(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    pending: null;
+} | {
+    overturned: null;
+} | {
+    confirmed: null;
+}): FlagStatus {
+    return "pending" in value ? FlagStatus.pending : "overturned" in value ? FlagStatus.overturned : "confirmed" in value ? FlagStatus.confirmed : value;
+}
+function from_candid_variant_n60(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    low: null;
+} | {
+    high: null;
+} | {
+    medium: null;
+}): FlagSeverity {
+    return "low" in value ? FlagSeverity.low : "high" in value ? FlagSeverity.high : "medium" in value ? FlagSeverity.medium : value;
+}
+function from_candid_variant_n72(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    requesting: null;
+} | {
+    canHelp: null;
+} | {
+    offering: null;
+} | {
+    interested: null;
+}): ResponseType {
+    return "requesting" in value ? ResponseType.requesting : "canHelp" in value ? ResponseType.canHelp : "offering" in value ? ResponseType.offering : "interested" in value ? ResponseType.interested : value;
+}
+function from_candid_variant_n76(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    pending: null;
+} | {
+    approved: null;
+} | {
+    rejected: null;
+}): Variant_pending_approved_rejected {
+    return "pending" in value ? Variant_pending_approved_rejected.pending : "approved" in value ? Variant_pending_approved_rejected.approved : "rejected" in value ? Variant_pending_approved_rejected.rejected : value;
+}
+function from_candid_vec_n41(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_AnomalyReportPublic>): Array<AnomalyReportPublic> {
+    return value.map((x)=>from_candid_AnomalyReportPublic_n42(_uploadFile, _downloadFile, x));
+}
+function from_candid_vec_n49(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_EndorsementPublic>): Array<EndorsementPublic> {
+    return value.map((x)=>from_candid_EndorsementPublic_n50(_uploadFile, _downloadFile, x));
+}
+function from_candid_vec_n54(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_UserFlagPublic>): Array<UserFlagPublic> {
+    return value.map((x)=>from_candid_UserFlagPublic_n55(_uploadFile, _downloadFile, x));
+}
+function from_candid_vec_n64(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_ReputationEntry>): Array<ReputationEntry> {
+    return value.map((x)=>from_candid_ReputationEntry_n65(_uploadFile, _downloadFile, x));
+}
+function from_candid_vec_n68(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_ResourceResponsePublic>): Array<ResourceResponsePublic> {
+    return value.map((x)=>from_candid_ResourceResponsePublic_n69(_uploadFile, _downloadFile, x));
+}
+function from_candid_vec_n73(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_VerifiedApplicationPublic>): Array<VerifiedApplicationPublic> {
+    return value.map((x)=>from_candid_VerifiedApplicationPublic_n74(_uploadFile, _downloadFile, x));
+}
+function from_candid_vec_n81(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_AidPointPublic>): Array<AidPointPublic> {
     return value.map((x)=>from_candid_AidPointPublic_n2(_uploadFile, _downloadFile, x));
 }
-function from_candid_vec_n50(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_AlertPublic>): Array<AlertPublic> {
+function from_candid_vec_n82(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_AlertPublic>): Array<AlertPublic> {
     return value.map((x)=>from_candid_AlertPublic_n10(_uploadFile, _downloadFile, x));
 }
-function from_candid_vec_n51(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_Channel>): Array<Channel> {
+function from_candid_vec_n83(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_Channel>): Array<Channel> {
     return value.map((x)=>from_candid_Channel_n20(_uploadFile, _downloadFile, x));
 }
-function from_candid_vec_n52(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_InfoPostPublic>): Array<InfoPostPublic> {
+function from_candid_vec_n84(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_InfoPostPublic>): Array<InfoPostPublic> {
     return value.map((x)=>from_candid_InfoPostPublic_n24(_uploadFile, _downloadFile, x));
 }
-function from_candid_vec_n55(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_ResourcePublic>): Array<ResourcePublic> {
+function from_candid_vec_n87(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_ResourcePublic>): Array<ResourcePublic> {
     return value.map((x)=>from_candid_ResourcePublic_n31(_uploadFile, _downloadFile, x));
 }
 function to_candid_AlertSeverity_n8(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: AlertSeverity): _AlertSeverity {
@@ -1151,25 +1793,28 @@ function to_candid_AlertType_n6(_uploadFile: (file: ExternalBlob) => Promise<Uin
 function to_candid_ChannelType_n18(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: ChannelType): _ChannelType {
     return to_candid_variant_n19(_uploadFile, _downloadFile, value);
 }
-function to_candid_InfoPostStatus_n59(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: InfoPostStatus): _InfoPostStatus {
-    return to_candid_variant_n60(_uploadFile, _downloadFile, value);
+function to_candid_FlagSeverity_n38(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: FlagSeverity): _FlagSeverity {
+    return to_candid_variant_n39(_uploadFile, _downloadFile, value);
+}
+function to_candid_InfoPostStatus_n91(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: InfoPostStatus): _InfoPostStatus {
+    return to_candid_variant_n92(_uploadFile, _downloadFile, value);
 }
 function to_candid_OfferType_n29(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: OfferType): _OfferType {
     return to_candid_variant_n30(_uploadFile, _downloadFile, value);
 }
-function to_candid_ResourceStatus_n61(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: ResourceStatus): _ResourceStatus {
-    return to_candid_variant_n62(_uploadFile, _downloadFile, value);
+function to_candid_ResourceStatus_n93(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: ResourceStatus): _ResourceStatus {
+    return to_candid_variant_n94(_uploadFile, _downloadFile, value);
 }
 function to_candid_ResourceType_n28(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: ResourceType): _ResourceType {
     return to_candid_variant_n1(_uploadFile, _downloadFile, value);
 }
-function to_candid_ResponseType_n56(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: ResponseType): _ResponseType {
-    return to_candid_variant_n57(_uploadFile, _downloadFile, value);
+function to_candid_ResponseType_n88(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: ResponseType): _ResponseType {
+    return to_candid_variant_n89(_uploadFile, _downloadFile, value);
 }
-function to_candid_opt_n53(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: ResourceType | null): [] | [_ResourceType] {
+function to_candid_opt_n85(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: ResourceType | null): [] | [_ResourceType] {
     return value === null ? candid_none() : candid_some(to_candid_ResourceType_n28(_uploadFile, _downloadFile, value));
 }
-function to_candid_opt_n54(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: OfferType | null): [] | [_OfferType] {
+function to_candid_opt_n86(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: OfferType | null): [] | [_OfferType] {
     return value === null ? candid_none() : candid_some(to_candid_OfferType_n29(_uploadFile, _downloadFile, value));
 }
 function to_candid_variant_n1(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: ResourceType): {
@@ -1209,68 +1854,19 @@ function to_candid_variant_n30(_uploadFile: (file: ExternalBlob) => Promise<Uint
         request: null
     } : value;
 }
-function to_candid_variant_n57(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: ResponseType): {
-    requesting: null;
+function to_candid_variant_n39(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: FlagSeverity): {
+    low: null;
 } | {
-    canHelp: null;
+    high: null;
 } | {
-    offering: null;
-} | {
-    interested: null;
+    medium: null;
 } {
-    return value == ResponseType.requesting ? {
-        requesting: null
-    } : value == ResponseType.canHelp ? {
-        canHelp: null
-    } : value == ResponseType.offering ? {
-        offering: null
-    } : value == ResponseType.interested ? {
-        interested: null
-    } : value;
-}
-function to_candid_variant_n58(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Variant_exhausted_available_limited): {
-    exhausted: null;
-} | {
-    available: null;
-} | {
-    limited: null;
-} {
-    return value == Variant_exhausted_available_limited.exhausted ? {
-        exhausted: null
-    } : value == Variant_exhausted_available_limited.available ? {
-        available: null
-    } : value == Variant_exhausted_available_limited.limited ? {
-        limited: null
-    } : value;
-}
-function to_candid_variant_n60(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: InfoPostStatus): {
-    verified: null;
-} | {
-    disputed: null;
-} | {
-    pending: null;
-} {
-    return value == InfoPostStatus.verified ? {
-        verified: null
-    } : value == InfoPostStatus.disputed ? {
-        disputed: null
-    } : value == InfoPostStatus.pending ? {
-        pending: null
-    } : value;
-}
-function to_candid_variant_n62(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: ResourceStatus): {
-    fulfilled: null;
-} | {
-    open: null;
-} | {
-    inProgress: null;
-} {
-    return value == ResourceStatus.fulfilled ? {
-        fulfilled: null
-    } : value == ResourceStatus.open ? {
-        open: null
-    } : value == ResourceStatus.inProgress ? {
-        inProgress: null
+    return value == FlagSeverity.low ? {
+        low: null
+    } : value == FlagSeverity.high ? {
+        high: null
+    } : value == FlagSeverity.medium ? {
+        medium: null
     } : value;
 }
 function to_candid_variant_n7(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: AlertType): {
@@ -1300,6 +1896,25 @@ function to_candid_variant_n7(_uploadFile: (file: ExternalBlob) => Promise<Uint8
         medical: null
     } : value;
 }
+function to_candid_variant_n89(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: ResponseType): {
+    requesting: null;
+} | {
+    canHelp: null;
+} | {
+    offering: null;
+} | {
+    interested: null;
+} {
+    return value == ResponseType.requesting ? {
+        requesting: null
+    } : value == ResponseType.canHelp ? {
+        canHelp: null
+    } : value == ResponseType.offering ? {
+        offering: null
+    } : value == ResponseType.interested ? {
+        interested: null
+    } : value;
+}
 function to_candid_variant_n9(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: AlertSeverity): {
     low: null;
 } | {
@@ -1317,6 +1932,51 @@ function to_candid_variant_n9(_uploadFile: (file: ExternalBlob) => Promise<Uint8
         critical: null
     } : value == AlertSeverity.medium ? {
         medium: null
+    } : value;
+}
+function to_candid_variant_n90(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Variant_exhausted_available_limited): {
+    exhausted: null;
+} | {
+    available: null;
+} | {
+    limited: null;
+} {
+    return value == Variant_exhausted_available_limited.exhausted ? {
+        exhausted: null
+    } : value == Variant_exhausted_available_limited.available ? {
+        available: null
+    } : value == Variant_exhausted_available_limited.limited ? {
+        limited: null
+    } : value;
+}
+function to_candid_variant_n92(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: InfoPostStatus): {
+    verified: null;
+} | {
+    disputed: null;
+} | {
+    pending: null;
+} {
+    return value == InfoPostStatus.verified ? {
+        verified: null
+    } : value == InfoPostStatus.disputed ? {
+        disputed: null
+    } : value == InfoPostStatus.pending ? {
+        pending: null
+    } : value;
+}
+function to_candid_variant_n94(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: ResourceStatus): {
+    fulfilled: null;
+} | {
+    open: null;
+} | {
+    inProgress: null;
+} {
+    return value == ResourceStatus.fulfilled ? {
+        fulfilled: null
+    } : value == ResourceStatus.open ? {
+        open: null
+    } : value == ResourceStatus.inProgress ? {
+        inProgress: null
     } : value;
 }
 export interface CreateActorOptions {

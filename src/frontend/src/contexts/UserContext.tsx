@@ -1,3 +1,4 @@
+// Defender Platform — Version 17 — Build 2026-04-23
 import { type ReactNode, createContext, useContext, useState } from "react";
 
 export type UserTier = "CIVILIAN" | "VOLUNTEER" | "COORDINATOR" | "COMMANDER";
@@ -15,6 +16,9 @@ interface UserContextType {
   setUser: (user: UserProfile | null) => void;
   isLoading: boolean;
   setIsLoading: (v: boolean) => void;
+  /** Cached result of isNewAccount() backend call */
+  isNewAccount: boolean;
+  setIsNewAccount: (v: boolean) => void;
 }
 
 const UserContext = createContext<UserContextType>({
@@ -22,14 +26,26 @@ const UserContext = createContext<UserContextType>({
   setUser: () => {},
   isLoading: false,
   setIsLoading: () => {},
+  isNewAccount: false,
+  setIsNewAccount: () => {},
 });
 
 export function UserProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isNewAccount, setIsNewAccount] = useState(false);
 
   return (
-    <UserContext.Provider value={{ user, setUser, isLoading, setIsLoading }}>
+    <UserContext.Provider
+      value={{
+        user,
+        setUser,
+        isLoading,
+        setIsLoading,
+        isNewAccount,
+        setIsNewAccount,
+      }}
+    >
       {children}
     </UserContext.Provider>
   );

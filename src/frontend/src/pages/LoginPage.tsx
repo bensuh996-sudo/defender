@@ -1,3 +1,4 @@
+// Defender Platform — Version 12: Login with Internet Identity — Build 2026-04-22
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/hooks/useAuth";

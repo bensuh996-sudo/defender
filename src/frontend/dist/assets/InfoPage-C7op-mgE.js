@@ -1,22 +1,11 @@
-import { c as createLucideIcon, r as reactExports, j as jsxRuntimeExports, d as cn, u as useTranslation, F as FileText, a as Button, T as TriangleAlert, m as motion, B as Badge } from "./index-B7BsGDo3.js";
-import { t as useListInfoPosts, v as useCreateInfoPost, w as useVoteInfoPost, I as InfoPostStatus } from "./useQueries-pSPXpU9U.js";
-import { D as Dialog, a as DialogContent, b as DialogHeader, c as DialogTitle } from "./dialog-Dr3SGLhI.js";
-import { b as Primitive, P as Plus, L as Label, I as Input, u as ue, a as ChevronUp, C as ChevronDown } from "./index-CufPuMvj.js";
-import { S as Skeleton } from "./skeleton-D6_mzxkD.js";
-import { T as Textarea } from "./textarea-CEln0dI8.js";
-import { C as CircleCheckBig } from "./circle-check-big-B0lv4Wqg.js";
-import "./index-C1atFYRj.js";
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode = [
-  ["path", { d: "M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z", key: "i9b6wo" }],
-  ["line", { x1: "4", x2: "4", y1: "22", y2: "15", key: "1cm3nv" }]
-];
-const Flag = createLucideIcon("flag", __iconNode);
+import { r as reactExports, j as jsxRuntimeExports, e as cn, u as useTranslation, F as FileText, a as Button, T as TriangleAlert, m as motion, B as Badge, L as Lock } from "./index-CoX6Df7O.js";
+import { e as useListInfoPosts, f as useCreateInfoPost, g as useVoteInfoPost, b as useIsNewAccount, I as InfoPostStatus, T as Textarea } from "./useQueries-DohLkCbc.js";
+import { P as Primitive, D as Dialog, a as DialogContent, b as DialogHeader, c as DialogTitle, L as Label } from "./label-C3LI1IzE.js";
+import { I as Input } from "./input-CrUxCuAf.js";
+import { P as Plus, S as Skeleton } from "./skeleton-DKDEm5x5.js";
+import { u as ue, C as CircleCheckBig, a as ChevronUp } from "./index-DXtTWJg8.js";
+import { F as Flag } from "./index-BOQHVFTm.js";
+import { C as ChevronDown } from "./chevron-down-Ywy4THgF.js";
 function createContextScope(scopeName, createContextScopeDeps = []) {
   let defaultContexts = [];
   function createContext3(rootComponentName, defaultContext) {
@@ -238,7 +227,13 @@ const FILTER_OPTIONS = [
     label_en: "Disputed"
   }
 ];
-function PostCard({ post, language, onVote, isVoting }) {
+function PostCard({
+  post,
+  language,
+  onVote,
+  isVoting,
+  isNewAccount
+}) {
   const { t } = useTranslation();
   const [detailOpen, setDetailOpen] = reactExports.useState(false);
   const cfg = STATUS_CONFIG[post.status];
@@ -302,36 +297,42 @@ function PostCard({ post, language, onVote, isVoting }) {
                 /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3", children: [
                   /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-mono text-[10px] text-muted-foreground", children: formatTimestamp(post.timestamp) }),
                   /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1", children: [
-                    /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                      "button",
-                      {
-                        type: "button",
-                        className: "flex items-center gap-0.5 font-mono text-[10px] text-primary hover:text-primary/80 transition-smooth disabled:opacity-50",
-                        onClick: () => onVote(post.id, true),
-                        disabled: isVoting,
-                        "aria-label": t("upvote"),
-                        "data-ocid": `upvote-${post.id}`,
-                        children: [
-                          /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronUp, { size: 14 }),
-                          post.upvotes.toString()
-                        ]
-                      }
-                    ),
-                    /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                      "button",
-                      {
-                        type: "button",
-                        className: "flex items-center gap-0.5 font-mono text-[10px] text-accent hover:text-accent/80 transition-smooth disabled:opacity-50",
-                        onClick: () => onVote(post.id, false),
-                        disabled: isVoting,
-                        "aria-label": t("downvote"),
-                        "data-ocid": `downvote-${post.id}`,
-                        children: [
-                          /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronDown, { size: 14 }),
-                          post.downvotes.toString()
-                        ]
-                      }
-                    )
+                    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative group", children: [
+                      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                        "button",
+                        {
+                          type: "button",
+                          className: "flex items-center gap-0.5 font-mono text-[10px] text-primary hover:text-primary/80 transition-smooth disabled:opacity-50",
+                          onClick: () => !isNewAccount && onVote(post.id, true),
+                          disabled: isVoting || isNewAccount,
+                          "aria-label": t("upvote"),
+                          "data-ocid": `upvote-${post.id}`,
+                          children: [
+                            isNewAccount ? /* @__PURE__ */ jsxRuntimeExports.jsx(Lock, { size: 10 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronUp, { size: 14 }),
+                            post.upvotes.toString()
+                          ]
+                        }
+                      ),
+                      isNewAccount && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "absolute right-0 bottom-6 z-10 hidden group-hover:flex bg-card border border-border shadow-lg p-2 w-52", children: /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-mono text-[10px] text-muted-foreground leading-relaxed", children: "Konto musi mieć minimum 7 dni aby głosować" }) })
+                    ] }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative group", children: [
+                      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                        "button",
+                        {
+                          type: "button",
+                          className: "flex items-center gap-0.5 font-mono text-[10px] text-accent hover:text-accent/80 transition-smooth disabled:opacity-50",
+                          onClick: () => !isNewAccount && onVote(post.id, false),
+                          disabled: isVoting || isNewAccount,
+                          "aria-label": t("downvote"),
+                          "data-ocid": `downvote-${post.id}`,
+                          children: [
+                            isNewAccount ? /* @__PURE__ */ jsxRuntimeExports.jsx(Lock, { size: 10 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronDown, { size: 14 }),
+                            post.downvotes.toString()
+                          ]
+                        }
+                      ),
+                      isNewAccount && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "absolute right-0 bottom-6 z-10 hidden group-hover:flex bg-card border border-border shadow-lg p-2 w-52", children: /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-mono text-[10px] text-muted-foreground leading-relaxed", children: "Konto musi mieć minimum 7 dni aby głosować" }) })
+                    ] })
                   ] })
                 ] })
               ]
@@ -389,41 +390,46 @@ function PostCard({ post, language, onVote, isVoting }) {
             /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-mono text-xs text-foreground", children: formatTimestamp(post.timestamp) })
           ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3 pt-1", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs(
-            "button",
-            {
-              type: "button",
-              className: "flex items-center gap-1 font-mono text-xs text-primary hover:text-primary/80 transition-smooth border border-primary/40 px-3 py-1.5 disabled:opacity-50",
-              onClick: () => onVote(post.id, true),
-              "aria-label": t("upvote"),
-              "data-ocid": `modal-upvote-${post.id}`,
-              children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronUp, { size: 14 }),
-                t("upvote"),
-                " (",
-                post.upvotes.toString(),
-                ")"
-              ]
-            }
-          ),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs(
-            "button",
-            {
-              type: "button",
-              className: "flex items-center gap-1 font-mono text-xs text-accent hover:text-accent/80 transition-smooth border border-accent/40 px-3 py-1.5 disabled:opacity-50",
-              onClick: () => onVote(post.id, false),
-              "aria-label": t("downvote"),
-              "data-ocid": `modal-downvote-${post.id}`,
-              children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronDown, { size: 14 }),
-                t("downvote"),
-                " (",
-                post.downvotes.toString(),
-                ")"
-              ]
-            }
-          )
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-2 pt-1", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs(
+              "button",
+              {
+                type: "button",
+                className: "flex items-center gap-1 font-mono text-xs text-primary hover:text-primary/80 transition-smooth border border-primary/40 px-3 py-1.5 disabled:opacity-50 disabled:cursor-not-allowed",
+                onClick: () => !isNewAccount && onVote(post.id, true),
+                disabled: isNewAccount,
+                "aria-label": t("upvote"),
+                "data-ocid": `modal-upvote-${post.id}`,
+                children: [
+                  isNewAccount ? /* @__PURE__ */ jsxRuntimeExports.jsx(Lock, { size: 10 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronUp, { size: 14 }),
+                  t("upvote"),
+                  " (",
+                  post.upvotes.toString(),
+                  ")"
+                ]
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs(
+              "button",
+              {
+                type: "button",
+                className: "flex items-center gap-1 font-mono text-xs text-accent hover:text-accent/80 transition-smooth border border-accent/40 px-3 py-1.5 disabled:opacity-50 disabled:cursor-not-allowed",
+                onClick: () => !isNewAccount && onVote(post.id, false),
+                disabled: isNewAccount,
+                "aria-label": t("downvote"),
+                "data-ocid": `modal-downvote-${post.id}`,
+                children: [
+                  isNewAccount ? /* @__PURE__ */ jsxRuntimeExports.jsx(Lock, { size: 10 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronDown, { size: 14 }),
+                  t("downvote"),
+                  " (",
+                  post.downvotes.toString(),
+                  ")"
+                ]
+              }
+            )
+          ] }),
+          isNewAccount && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-mono text-xs text-muted-foreground", children: "Konto musi mieć minimum 7 dni aby głosować" })
         ] })
       ] })
     ] }) })
@@ -440,6 +446,8 @@ function InfoPage() {
   const { data: posts, isLoading } = useListInfoPosts();
   const createPost = useCreateInfoPost();
   const votePost = useVoteInfoPost();
+  const { data: isNewAccountRaw } = useIsNewAccount();
+  const isNewAccount = isNewAccountRaw ?? false;
   const filtered = (posts == null ? void 0 : posts.filter((p) => filterStatus === "all" || p.status === filterStatus)) ?? [];
   const handleVote = (postId, isUpvote) => {
     votePost.mutate(
@@ -515,7 +523,8 @@ function InfoPage() {
         post,
         language,
         onVote: handleVote,
-        isVoting: votePost.isPending
+        isVoting: votePost.isPending,
+        isNewAccount
       },
       post.id.toString()
     )) }),

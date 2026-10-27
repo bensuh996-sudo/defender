@@ -1,9 +1,9 @@
+// Defender Platform — Version 17: Messaging — temporal lock + NOWE badge — Build 2026-04-23
 import type { Channel, ChannelId, MessagePublic } from "@/backend";
 import { createActor } from "@/backend";
 import type { DirectMessagePublic, ThreadSummary } from "@/backend.d";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,6 +12,7 @@ import {
   useGetDirectThreadMessages,
   useGetMyThreads,
   useGetUnreadDirectMessageCount,
+  useIsNewAccount,
   useMarkDirectMessageRead,
   useSendDirectMessage,
 } from "@/hooks/useQueries";
@@ -70,10 +71,22 @@ function simulateTranslation(content: string): string {
   return `[AI] Tłum.: ${content}`;
 }
 
+/**
+ * Maps a backend channel name to one of the three tab keys.
+ * Backend names: "Ogólny / General", "Logistyka / Logistics", "Wsparcie Medyczne / Medical Support"
+ */
 function getTabKey(name: string): string {
   const lower = name.toLowerCase();
-  if (lower.includes("logistyk")) return "logistyka";
-  if (lower.includes("wsparcie") || lower.includes("medical")) return "medical";
+  if (lower.includes("logistyk") || lower.includes("logistics"))
+    return "logistyka";
+  if (
+    lower.includes("wsparcie") ||
+    lower.includes("medical") ||
+    lower.includes("medyczne") ||
+    lower.includes("medyczny")
+  )
+    return "medical";
+  // "ogólny", "general", or anything else → ogolny
   return "ogolny";
 }
 
@@ -216,6 +229,9 @@ function ChannelChat({
   const [messageText, setMessageText] = useState("");
   const [aiTranslation, setAiTranslation] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  // Track if user has manually scrolled up — if so, don't auto-scroll
+  const userScrolledUpRef = useRef(false);
   const channelId: ChannelId | null = channel?.id ?? null;
 
   const { data: messages = [], isLoading: messagesLoading } = useQuery<
@@ -230,11 +246,34 @@ function ChannelChat({
     refetchInterval: 5000,
   });
 
+  // Detect manual scroll up
+  const handleScroll = useCallback(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const distanceFromBottom =
+      container.scrollHeight - container.scrollTop - container.clientHeight;
+    // If user scrolled more than 60px up, stop auto-scrolling
+    userScrolledUpRef.current = distanceFromBottom > 60;
+  }, []);
+
   const msgCount = messages.length;
+
+  // Scroll to bottom on initial load or when new messages arrive (unless user scrolled up)
   // biome-ignore lint/correctness/useExhaustiveDependencies: scroll on message list changes
   useEffect(() => {
+    if (userScrolledUpRef.current) return;
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [msgCount]);
+
+  // Reset scroll tracking when channel changes
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset on channel change
+  useEffect(() => {
+    userScrolledUpRef.current = false;
+    // Scroll to bottom when switching channels
+    setTimeout(() => {
+      messagesEndRef.current?.scrollIntoView({ behavior: "instant" });
+    }, 50);
+  }, [channelId?.toString()]);
 
   const sendMutation = useMutation({
     mutationFn: async (content: string) => {
@@ -246,6 +285,8 @@ function ChannelChat({
         queryKey: ["messages", channelId?.toString()],
       });
       setMessageText("");
+      // After sending, always scroll to bottom
+      userScrolledUpRef.current = false;
     },
   });
 
@@ -262,18 +303,21 @@ function ChannelChat({
     }
   };
 
+  // Show skeleton while channels are still loading
   if (channelsLoading) {
     return <MessageSkeleton />;
   }
 
+  // Channel not found — show a loading/waiting state instead of hard "unavailable"
+  // This can happen transiently before channels load from backend
   if (!channel) {
     return (
       <div className="flex flex-col items-center justify-center flex-1 py-16 gap-3">
         <div className="w-10 h-10 border border-border flex items-center justify-center">
-          <Hash size={18} className="text-muted-foreground" />
+          <Hash size={18} className="text-muted-foreground animate-pulse" />
         </div>
         <p className="font-mono text-xs text-muted-foreground uppercase tracking-widest">
-          {language === "pl" ? "Kanał niedostępny" : "Channel unavailable"}
+          {language === "pl" ? "Ładowanie kanału…" : "Loading channel…"}
         </p>
       </div>
     );
@@ -303,12 +347,18 @@ function ChannelChat({
         </div>
       </div>
 
-      {/* Messages */}
-      <ScrollArea className="flex-1">
+      {/* Messages — scrollable container */}
+      <div
+        ref={scrollContainerRef}
+        onScroll={handleScroll}
+        className="flex-1 overflow-y-scroll"
+        style={{ WebkitOverflowScrolling: "touch" }}
+        data-ocid="channel-messages-scroll"
+      >
         {messagesLoading || (channelId !== null && !actor) ? (
           <MessageSkeleton />
         ) : messages.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full py-16 gap-3">
+          <div className="flex flex-col items-center justify-center min-h-full py-16 gap-3">
             <div className="w-10 h-10 border border-border flex items-center justify-center">
               <Lock size={18} className="text-muted-foreground" />
             </div>
@@ -348,7 +398,7 @@ function ChannelChat({
             <div ref={messagesEndRef} />
           </div>
         )}
-      </ScrollArea>
+      </div>
 
       {/* Input area */}
       <div className="border-t border-border bg-card/40 shrink-0">
@@ -486,6 +536,8 @@ function ThreadView({
 }: ThreadViewProps) {
   const [text, setText] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const userScrolledUpRef = useRef(false);
   const queryClient = useQueryClient();
 
   const otherUser = (() => {
@@ -503,6 +555,15 @@ function ThreadView({
 
   const msgCount = messages.length;
 
+  // Detect manual scroll up in DM thread
+  const handleScroll = useCallback(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const distanceFromBottom =
+      container.scrollHeight - container.scrollTop - container.clientHeight;
+    userScrolledUpRef.current = distanceFromBottom > 60;
+  }, []);
+
   // Mark unread messages as read when thread is opened
   // biome-ignore lint/correctness/useExhaustiveDependencies: mark read when messages load
   useEffect(() => {
@@ -514,11 +575,21 @@ function ThreadView({
     }
   }, [msgCount]);
 
-  // Scroll to bottom on new messages
+  // Scroll to bottom on new messages (unless user scrolled up)
   // biome-ignore lint/correctness/useExhaustiveDependencies: scroll on new messages
   useEffect(() => {
+    if (userScrolledUpRef.current) return;
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [msgCount]);
+
+  // Scroll to bottom when thread opens
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset scroll when thread changes
+  useEffect(() => {
+    userScrolledUpRef.current = false;
+    setTimeout(() => {
+      messagesEndRef.current?.scrollIntoView({ behavior: "instant" });
+    }, 50);
+  }, [otherUserPrincipal]);
 
   const handleSend = useCallback(() => {
     const trimmed = text.trim();
@@ -528,6 +599,7 @@ function ThreadView({
       {
         onSuccess: () => {
           setText("");
+          userScrolledUpRef.current = false;
           queryClient.invalidateQueries({
             queryKey: ["dmMessages", otherUserPrincipal],
           });
@@ -575,12 +647,18 @@ function ThreadView({
         </div>
       </div>
 
-      {/* Messages */}
-      <ScrollArea className="flex-1">
+      {/* Messages — scrollable */}
+      <div
+        ref={scrollContainerRef}
+        onScroll={handleScroll}
+        className="flex-1 overflow-y-scroll"
+        style={{ WebkitOverflowScrolling: "touch" }}
+        data-ocid="dm-messages-scroll"
+      >
         {isLoading ? (
           <MessageSkeleton />
         ) : messages.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full py-16 gap-3">
+          <div className="flex flex-col items-center justify-center min-h-full py-16 gap-3">
             <div className="w-10 h-10 border border-border flex items-center justify-center">
               <MessageSquare size={18} className="text-muted-foreground" />
             </div>
@@ -616,7 +694,7 @@ function ThreadView({
             <div ref={messagesEndRef} />
           </div>
         )}
-      </ScrollArea>
+      </div>
 
       {/* Input */}
       <div className="border-t border-border bg-card/40 shrink-0 px-4 py-3 flex gap-2 items-end">
@@ -708,7 +786,10 @@ function ThreadList({
           {language === "pl" ? "Rozmowy" : "Conversations"} ({threads.length})
         </span>
       </div>
-      <ScrollArea className="flex-1">
+      <div
+        className="flex-1 min-h-0 overflow-y-scroll"
+        style={{ WebkitOverflowScrolling: "touch" }}
+      >
         <div data-ocid="dm-threads-list">
           {threads.map((thread, idx) => {
             const principalText = thread.otherUser.toText();
@@ -751,7 +832,7 @@ function ThreadList({
             );
           })}
         </div>
-      </ScrollArea>
+      </div>
     </div>
   );
 }
@@ -774,7 +855,6 @@ function PrivatePanel({
   );
   const { data: threads = [], isLoading } = useGetMyThreads();
 
-  // If initialThread is set and not in thread list yet, still allow opening it
   const handleSelectThread = (principalText: string) => {
     setSelectedThread(principalText);
   };
@@ -810,9 +890,10 @@ export default function MessagingPage() {
   const { t, language } = useTranslation();
   const { user } = useUser();
   const { actor, isFetching } = useActor(createActor);
+  const { data: isNewAccountRaw } = useIsNewAccount();
+  const isNewAccount = isNewAccountRaw ?? false;
 
   // Read ?tab=prywatne&thread=<principal> from URL search params
-  // TanStack Router doesn't validate these, so we read from window.location safely
   const searchParams = new URLSearchParams(window.location.search);
   const urlTab = searchParams.get("tab");
   const urlThread = searchParams.get("thread");
@@ -835,6 +916,8 @@ export default function MessagingPage() {
 
   const myPrincipalText = user?.principal ?? "";
 
+  // Build tab→channel map. While channels are empty (loading), keep undefined
+  // but NEVER disable tabs — they should always be selectable.
   const channelByTab = CHANNEL_TAB_CONFIG.reduce(
     (acc, tab) => {
       acc[tab.key] = channels.find((c) => getTabKey(c.name) === tab.key);
@@ -852,6 +935,16 @@ export default function MessagingPage() {
           <span className="font-mono text-[10px] text-primary uppercase tracking-widest">
             {t("encrypted_badge")}
           </span>
+          {isNewAccount && user?.username && (
+            <div className="flex items-center gap-1.5 ml-2">
+              <span className="font-mono text-[10px] text-foreground/70">
+                {user.username}
+              </span>
+              <Badge className="rounded-none bg-primary/20 text-primary border border-primary/40 font-mono text-[9px] uppercase tracking-wider">
+                NOWE
+              </Badge>
+            </div>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <Wifi size={11} className="text-primary" />
@@ -868,7 +961,7 @@ export default function MessagingPage() {
         data-ocid="messaging-tabs"
       >
         <TabsList
-          className="w-full rounded-none h-auto p-0 bg-card/80 border-b border-border justify-start gap-0 flex-wrap"
+          className="w-full rounded-none h-auto p-0 bg-card/80 border-b border-border justify-start gap-0 flex-wrap shrink-0"
           data-ocid="messaging-tabs-list"
         >
           {CHANNEL_TAB_CONFIG.map((tab) => {
@@ -887,7 +980,6 @@ export default function MessagingPage() {
                   "focus-visible:ring-1 focus-visible:ring-primary focus-visible:outline-none"
                 }
                 data-ocid={`tab-${tab.key}`}
-                disabled={!channelsLoading && !ch}
               >
                 <Hash size={11} className="inline-block mr-1.5 opacity-70" />
                 {tab.label}
@@ -900,7 +992,7 @@ export default function MessagingPage() {
             );
           })}
 
-          {/* Private Messages tab */}
+          {/* Private Messages tab — never disabled */}
           <TabsTrigger
             value="prywatne"
             className={

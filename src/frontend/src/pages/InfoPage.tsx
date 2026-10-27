@@ -1,3 +1,4 @@
+// Defender Platform — Version 17: Information Board — Build 2026-04-23
 import { InfoPostStatus } from "@/backend";
 import type { InfoPostPublic } from "@/backend.d";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import {
   useCreateInfoPost,
+  useIsNewAccount,
   useListInfoPosts,
   useVoteInfoPost,
 } from "@/hooks/useQueries";
@@ -26,6 +28,7 @@ import {
   ChevronUp,
   FileText,
   Flag,
+  Lock,
   Plus,
 } from "lucide-react";
 import { motion } from "motion/react";
@@ -100,9 +103,16 @@ interface PostCardProps {
   language: string;
   onVote: (postId: bigint, isUpvote: boolean) => void;
   isVoting: boolean;
+  isNewAccount: boolean;
 }
 
-function PostCard({ post, language, onVote, isVoting }: PostCardProps) {
+function PostCard({
+  post,
+  language,
+  onVote,
+  isVoting,
+  isNewAccount,
+}: PostCardProps) {
   const { t } = useTranslation();
   const [detailOpen, setDetailOpen] = useState(false);
   const cfg = STATUS_CONFIG[post.status];
@@ -167,28 +177,50 @@ function PostCard({ post, language, onVote, isVoting }: PostCardProps) {
               {formatTimestamp(post.timestamp)}
             </span>
             <div className="flex items-center gap-1">
-              <button
-                type="button"
-                className="flex items-center gap-0.5 font-mono text-[10px] text-primary hover:text-primary/80 transition-smooth disabled:opacity-50"
-                onClick={() => onVote(post.id, true)}
-                disabled={isVoting}
-                aria-label={t("upvote")}
-                data-ocid={`upvote-${post.id}`}
-              >
-                <ChevronUp size={14} />
-                {post.upvotes.toString()}
-              </button>
-              <button
-                type="button"
-                className="flex items-center gap-0.5 font-mono text-[10px] text-accent hover:text-accent/80 transition-smooth disabled:opacity-50"
-                onClick={() => onVote(post.id, false)}
-                disabled={isVoting}
-                aria-label={t("downvote")}
-                data-ocid={`downvote-${post.id}`}
-              >
-                <ChevronDown size={14} />
-                {post.downvotes.toString()}
-              </button>
+              <div className="relative group">
+                <button
+                  type="button"
+                  className="flex items-center gap-0.5 font-mono text-[10px] text-primary hover:text-primary/80 transition-smooth disabled:opacity-50"
+                  onClick={() => !isNewAccount && onVote(post.id, true)}
+                  disabled={isVoting || isNewAccount}
+                  aria-label={t("upvote")}
+                  data-ocid={`upvote-${post.id}`}
+                >
+                  {isNewAccount ? <Lock size={10} /> : <ChevronUp size={14} />}
+                  {post.upvotes.toString()}
+                </button>
+                {isNewAccount && (
+                  <div className="absolute right-0 bottom-6 z-10 hidden group-hover:flex bg-card border border-border shadow-lg p-2 w-52">
+                    <p className="font-mono text-[10px] text-muted-foreground leading-relaxed">
+                      Konto musi mieć minimum 7 dni aby głosować
+                    </p>
+                  </div>
+                )}
+              </div>
+              <div className="relative group">
+                <button
+                  type="button"
+                  className="flex items-center gap-0.5 font-mono text-[10px] text-accent hover:text-accent/80 transition-smooth disabled:opacity-50"
+                  onClick={() => !isNewAccount && onVote(post.id, false)}
+                  disabled={isVoting || isNewAccount}
+                  aria-label={t("downvote")}
+                  data-ocid={`downvote-${post.id}`}
+                >
+                  {isNewAccount ? (
+                    <Lock size={10} />
+                  ) : (
+                    <ChevronDown size={14} />
+                  )}
+                  {post.downvotes.toString()}
+                </button>
+                {isNewAccount && (
+                  <div className="absolute right-0 bottom-6 z-10 hidden group-hover:flex bg-card border border-border shadow-lg p-2 w-52">
+                    <p className="font-mono text-[10px] text-muted-foreground leading-relaxed">
+                      Konto musi mieć minimum 7 dni aby głosować
+                    </p>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -256,27 +288,40 @@ function PostCard({ post, language, onVote, isVoting }: PostCardProps) {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 pt-1">
-              <button
-                type="button"
-                className="flex items-center gap-1 font-mono text-xs text-primary hover:text-primary/80 transition-smooth border border-primary/40 px-3 py-1.5 disabled:opacity-50"
-                onClick={() => onVote(post.id, true)}
-                aria-label={t("upvote")}
-                data-ocid={`modal-upvote-${post.id}`}
-              >
-                <ChevronUp size={14} />
-                {t("upvote")} ({post.upvotes.toString()})
-              </button>
-              <button
-                type="button"
-                className="flex items-center gap-1 font-mono text-xs text-accent hover:text-accent/80 transition-smooth border border-accent/40 px-3 py-1.5 disabled:opacity-50"
-                onClick={() => onVote(post.id, false)}
-                aria-label={t("downvote")}
-                data-ocid={`modal-downvote-${post.id}`}
-              >
-                <ChevronDown size={14} />
-                {t("downvote")} ({post.downvotes.toString()})
-              </button>
+            <div className="flex flex-col gap-2 pt-1">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  className="flex items-center gap-1 font-mono text-xs text-primary hover:text-primary/80 transition-smooth border border-primary/40 px-3 py-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                  onClick={() => !isNewAccount && onVote(post.id, true)}
+                  disabled={isNewAccount}
+                  aria-label={t("upvote")}
+                  data-ocid={`modal-upvote-${post.id}`}
+                >
+                  {isNewAccount ? <Lock size={10} /> : <ChevronUp size={14} />}
+                  {t("upvote")} ({post.upvotes.toString()})
+                </button>
+                <button
+                  type="button"
+                  className="flex items-center gap-1 font-mono text-xs text-accent hover:text-accent/80 transition-smooth border border-accent/40 px-3 py-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                  onClick={() => !isNewAccount && onVote(post.id, false)}
+                  disabled={isNewAccount}
+                  aria-label={t("downvote")}
+                  data-ocid={`modal-downvote-${post.id}`}
+                >
+                  {isNewAccount ? (
+                    <Lock size={10} />
+                  ) : (
+                    <ChevronDown size={14} />
+                  )}
+                  {t("downvote")} ({post.downvotes.toString()})
+                </button>
+              </div>
+              {isNewAccount && (
+                <p className="font-mono text-xs text-muted-foreground">
+                  Konto musi mieć minimum 7 dni aby głosować
+                </p>
+              )}
             </div>
           </div>
         </DialogContent>
@@ -298,6 +343,8 @@ export default function InfoPage() {
   const { data: posts, isLoading } = useListInfoPosts();
   const createPost = useCreateInfoPost();
   const votePost = useVoteInfoPost();
+  const { data: isNewAccountRaw } = useIsNewAccount();
+  const isNewAccount = isNewAccountRaw ?? false;
 
   const filtered =
     posts?.filter((p) => filterStatus === "all" || p.status === filterStatus) ??
@@ -406,6 +453,7 @@ export default function InfoPage() {
               language={language}
               onVote={handleVote}
               isVoting={votePost.isPending}
+              isNewAccount={isNewAccount}
             />
           ))}
         </div>

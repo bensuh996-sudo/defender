@@ -8,8 +8,8 @@
 
 import { IDL } from '@icp-sdk/core/candid';
 
-export const AidPointId = IDL.Nat;
 export const UserId = IDL.Principal;
+export const AidPointId = IDL.Nat;
 export const Timestamp = IDL.Int;
 export const AidPointPublic = IDL.Record({
   'id' : AidPointId,
@@ -119,6 +119,37 @@ export const ResourcePublic = IDL.Record({
   'posterPrincipal' : UserId,
   'location' : IDL.Text,
 });
+export const FlagSeverity = IDL.Variant({
+  'low' : IDL.Null,
+  'high' : IDL.Null,
+  'medium' : IDL.Null,
+});
+export const AnomalyPattern = IDL.Variant({
+  'coordinatedAttack' : IDL.Null,
+  'simultaneousActivation' : IDL.Null,
+  'massSubmission' : IDL.Null,
+  'identicalContent' : IDL.Null,
+});
+export const AnomalySeverity = IDL.Variant({
+  'low' : IDL.Null,
+  'high' : IDL.Null,
+  'critical' : IDL.Null,
+  'medium' : IDL.Null,
+});
+export const AnomalyReportPublic = IDL.Record({
+  'id' : IDL.Nat,
+  'status' : IDL.Variant({
+    'resolved' : IDL.Null,
+    'investigating' : IDL.Null,
+    'open' : IDL.Null,
+  }),
+  'affectedPrincipals' : IDL.Vec(UserId),
+  'patternType' : AnomalyPattern,
+  'detectedAt' : Timestamp,
+  'resolution' : IDL.Opt(IDL.Text),
+  'details' : IDL.Text,
+  'severity' : AnomalySeverity,
+});
 export const DirectMessageId = IDL.Nat;
 export const DirectMessagePublic = IDL.Record({
   'id' : DirectMessageId,
@@ -127,6 +158,33 @@ export const DirectMessagePublic = IDL.Record({
   'isRead' : IDL.Bool,
   'sender' : UserId,
   'timestamp' : Timestamp,
+});
+export const ReputationTier = IDL.Variant({
+  'verified' : IDL.Null,
+  'bronze' : IDL.Null,
+  'gold' : IDL.Null,
+  'silver' : IDL.Null,
+});
+export const EndorsementPublic = IDL.Record({
+  'id' : IDL.Nat,
+  'endorserTier' : ReputationTier,
+  'timestamp' : Timestamp,
+  'endorseeId' : UserId,
+  'endorserId' : UserId,
+});
+export const FlagStatus = IDL.Variant({
+  'pending' : IDL.Null,
+  'overturned' : IDL.Null,
+  'confirmed' : IDL.Null,
+});
+export const UserFlagPublic = IDL.Record({
+  'id' : IDL.Nat,
+  'status' : FlagStatus,
+  'reporterId' : UserId,
+  'timestamp' : Timestamp,
+  'severity' : FlagSeverity,
+  'targetId' : UserId,
+  'reason' : IDL.Text,
 });
 export const MessageId = IDL.Nat;
 export const MessagePublic = IDL.Record({
@@ -137,18 +195,20 @@ export const MessagePublic = IDL.Record({
   'timestamp' : Timestamp,
   'senderId' : UserId,
 });
-export const ReputationTier = IDL.Variant({
-  'bronze' : IDL.Null,
-  'gold' : IDL.Null,
-  'silver' : IDL.Null,
-});
 export const UserProfilePublic = IDL.Record({
   'principal' : UserId,
-  'reputationScore' : IDL.Nat,
+  'reputationScore' : IDL.Int,
   'username' : IDL.Text,
   'createdAt' : Timestamp,
   'tier' : ReputationTier,
   'contributionCount' : IDL.Nat,
+});
+export const ReputationEntry = IDL.Record({
+  'id' : IDL.Nat,
+  'timestamp' : Timestamp,
+  'actorPrincipal' : IDL.Opt(UserId),
+  'amount' : IDL.Int,
+  'reason' : IDL.Text,
 });
 export const ResponseId = IDL.Nat;
 export const ResponseType = IDL.Variant({
@@ -172,8 +232,34 @@ export const ThreadSummary = IDL.Record({
   'unreadCount' : IDL.Nat,
   'lastTimestamp' : Timestamp,
 });
+export const VerifiedApplicationPublic = IDL.Record({
+  'id' : IDL.Nat,
+  'status' : IDL.Variant({
+    'pending' : IDL.Null,
+    'approved' : IDL.Null,
+    'rejected' : IDL.Null,
+  }),
+  'appliedAt' : Timestamp,
+  'applicantId' : UserId,
+  'rejectionReason' : IDL.Opt(IDL.Text),
+  'reviewedAt' : IDL.Opt(Timestamp),
+  'endorsementsCount' : IDL.Nat,
+});
+export const PublicUserProfile = IDL.Record({
+  'principal' : UserId,
+  'reputationScore' : IDL.Int,
+  'username' : IDL.Text,
+  'flagsReceived' : IDL.Nat,
+  'tier' : ReputationTier,
+  'contributionCount' : IDL.Nat,
+  'isVerified' : IDL.Bool,
+  'isNewAccount' : IDL.Bool,
+  'accountAgeInDays' : IDL.Nat,
+});
 
 export const idlService = IDL.Service({
+  'analyzeActivityPatterns' : IDL.Func([], [IDL.Text], []),
+  'approveVerified' : IDL.Func([UserId], [IDL.Text], []),
   'createAidPoint' : IDL.Func(
       [
         IDL.Variant({
@@ -205,24 +291,52 @@ export const idlService = IDL.Service({
       [ResourcePublic],
       [],
     ),
+  'endorseUser' : IDL.Func([UserId, IDL.Text], [IDL.Text], []),
+  'flagUser' : IDL.Func([UserId, IDL.Text, FlagSeverity], [IDL.Nat], []),
   'getAlert' : IDL.Func([AlertId], [IDL.Opt(AlertPublic)], ['query']),
+  'getAnomalyReports' : IDL.Func([], [IDL.Vec(AnomalyReportPublic)], ['query']),
   'getDirectThreadMessages' : IDL.Func(
       [UserId],
       [IDL.Vec(DirectMessagePublic)],
       ['query'],
     ),
+  'getEndorsementRequests' : IDL.Func(
+      [],
+      [IDL.Vec(EndorsementPublic)],
+      ['query'],
+    ),
+  'getFlagsAgainst' : IDL.Func([UserId], [IDL.Vec(UserFlagPublic)], ['query']),
   'getMessages' : IDL.Func(
       [ChannelId, IDL.Nat, IDL.Nat],
       [IDL.Vec(MessagePublic)],
       ['query'],
     ),
+  'getMyEndorsements' : IDL.Func([], [IDL.Vec(EndorsementPublic)], ['query']),
+  'getMyEndorsementsGiven' : IDL.Func(
+      [],
+      [IDL.Vec(EndorsementPublic)],
+      ['query'],
+    ),
+  'getMyFlags' : IDL.Func([], [IDL.Vec(UserFlagPublic)], ['query']),
+  'getMyFlagsGiven' : IDL.Func([], [IDL.Vec(UserFlagPublic)], ['query']),
   'getMyProfile' : IDL.Func([], [IDL.Opt(UserProfilePublic)], ['query']),
+  'getMyReputationLog' : IDL.Func([], [IDL.Vec(ReputationEntry)], ['query']),
   'getMyResourceNotifications' : IDL.Func(
       [],
       [IDL.Vec(ResourceResponsePublic)],
       ['query'],
     ),
   'getMyThreads' : IDL.Func([], [IDL.Vec(ThreadSummary)], ['query']),
+  'getPendingVerifiedApplications' : IDL.Func(
+      [],
+      [IDL.Vec(VerifiedApplicationPublic)],
+      ['query'],
+    ),
+  'getPublicProfile' : IDL.Func(
+      [UserId],
+      [IDL.Opt(PublicUserProfile)],
+      ['query'],
+    ),
   'getUnreadDirectMessageCount' : IDL.Func([], [IDL.Nat], ['query']),
   'getUnreadNotificationCount' : IDL.Func([], [IDL.Nat], ['query']),
   'getUserProfile' : IDL.Func(
@@ -230,6 +344,7 @@ export const idlService = IDL.Service({
       [IDL.Opt(UserProfilePublic)],
       ['query'],
     ),
+  'isNewAccount' : IDL.Func([], [IDL.Bool], ['query']),
   'listAidPoints' : IDL.Func([], [IDL.Vec(AidPointPublic)], ['query']),
   'listAlerts' : IDL.Func([], [IDL.Vec(AlertPublic)], ['query']),
   'listChannels' : IDL.Func([], [IDL.Vec(Channel)], ['query']),
@@ -248,7 +363,11 @@ export const idlService = IDL.Service({
   'markNotificationRead' : IDL.Func([ResponseId], [], []),
   'moderateMessage' : IDL.Func([MessageId], [], []),
   'registerOrUpdateProfile' : IDL.Func([IDL.Text], [UserProfilePublic], []),
+  'rejectVerified' : IDL.Func([UserId, IDL.Text], [IDL.Text], []),
+  'requestVerified' : IDL.Func([], [IDL.Text], []),
   'resolveAlert' : IDL.Func([AlertId], [], []),
+  'resolveAnomalyReport' : IDL.Func([IDL.Nat, IDL.Text], [IDL.Text], []),
+  'resolveFlag' : IDL.Func([IDL.Nat, IDL.Bool], [], []),
   'respondToResource' : IDL.Func(
       [ResourceId, ResponseType, IDL.Text],
       [ResourceResponsePublic],
@@ -276,8 +395,8 @@ export const idlService = IDL.Service({
 export const idlInitArgs = [];
 
 export const idlFactory = ({ IDL }) => {
-  const AidPointId = IDL.Nat;
   const UserId = IDL.Principal;
+  const AidPointId = IDL.Nat;
   const Timestamp = IDL.Int;
   const AidPointPublic = IDL.Record({
     'id' : AidPointId,
@@ -384,6 +503,37 @@ export const idlFactory = ({ IDL }) => {
     'posterPrincipal' : UserId,
     'location' : IDL.Text,
   });
+  const FlagSeverity = IDL.Variant({
+    'low' : IDL.Null,
+    'high' : IDL.Null,
+    'medium' : IDL.Null,
+  });
+  const AnomalyPattern = IDL.Variant({
+    'coordinatedAttack' : IDL.Null,
+    'simultaneousActivation' : IDL.Null,
+    'massSubmission' : IDL.Null,
+    'identicalContent' : IDL.Null,
+  });
+  const AnomalySeverity = IDL.Variant({
+    'low' : IDL.Null,
+    'high' : IDL.Null,
+    'critical' : IDL.Null,
+    'medium' : IDL.Null,
+  });
+  const AnomalyReportPublic = IDL.Record({
+    'id' : IDL.Nat,
+    'status' : IDL.Variant({
+      'resolved' : IDL.Null,
+      'investigating' : IDL.Null,
+      'open' : IDL.Null,
+    }),
+    'affectedPrincipals' : IDL.Vec(UserId),
+    'patternType' : AnomalyPattern,
+    'detectedAt' : Timestamp,
+    'resolution' : IDL.Opt(IDL.Text),
+    'details' : IDL.Text,
+    'severity' : AnomalySeverity,
+  });
   const DirectMessageId = IDL.Nat;
   const DirectMessagePublic = IDL.Record({
     'id' : DirectMessageId,
@@ -392,6 +542,33 @@ export const idlFactory = ({ IDL }) => {
     'isRead' : IDL.Bool,
     'sender' : UserId,
     'timestamp' : Timestamp,
+  });
+  const ReputationTier = IDL.Variant({
+    'verified' : IDL.Null,
+    'bronze' : IDL.Null,
+    'gold' : IDL.Null,
+    'silver' : IDL.Null,
+  });
+  const EndorsementPublic = IDL.Record({
+    'id' : IDL.Nat,
+    'endorserTier' : ReputationTier,
+    'timestamp' : Timestamp,
+    'endorseeId' : UserId,
+    'endorserId' : UserId,
+  });
+  const FlagStatus = IDL.Variant({
+    'pending' : IDL.Null,
+    'overturned' : IDL.Null,
+    'confirmed' : IDL.Null,
+  });
+  const UserFlagPublic = IDL.Record({
+    'id' : IDL.Nat,
+    'status' : FlagStatus,
+    'reporterId' : UserId,
+    'timestamp' : Timestamp,
+    'severity' : FlagSeverity,
+    'targetId' : UserId,
+    'reason' : IDL.Text,
   });
   const MessageId = IDL.Nat;
   const MessagePublic = IDL.Record({
@@ -402,18 +579,20 @@ export const idlFactory = ({ IDL }) => {
     'timestamp' : Timestamp,
     'senderId' : UserId,
   });
-  const ReputationTier = IDL.Variant({
-    'bronze' : IDL.Null,
-    'gold' : IDL.Null,
-    'silver' : IDL.Null,
-  });
   const UserProfilePublic = IDL.Record({
     'principal' : UserId,
-    'reputationScore' : IDL.Nat,
+    'reputationScore' : IDL.Int,
     'username' : IDL.Text,
     'createdAt' : Timestamp,
     'tier' : ReputationTier,
     'contributionCount' : IDL.Nat,
+  });
+  const ReputationEntry = IDL.Record({
+    'id' : IDL.Nat,
+    'timestamp' : Timestamp,
+    'actorPrincipal' : IDL.Opt(UserId),
+    'amount' : IDL.Int,
+    'reason' : IDL.Text,
   });
   const ResponseId = IDL.Nat;
   const ResponseType = IDL.Variant({
@@ -437,8 +616,34 @@ export const idlFactory = ({ IDL }) => {
     'unreadCount' : IDL.Nat,
     'lastTimestamp' : Timestamp,
   });
+  const VerifiedApplicationPublic = IDL.Record({
+    'id' : IDL.Nat,
+    'status' : IDL.Variant({
+      'pending' : IDL.Null,
+      'approved' : IDL.Null,
+      'rejected' : IDL.Null,
+    }),
+    'appliedAt' : Timestamp,
+    'applicantId' : UserId,
+    'rejectionReason' : IDL.Opt(IDL.Text),
+    'reviewedAt' : IDL.Opt(Timestamp),
+    'endorsementsCount' : IDL.Nat,
+  });
+  const PublicUserProfile = IDL.Record({
+    'principal' : UserId,
+    'reputationScore' : IDL.Int,
+    'username' : IDL.Text,
+    'flagsReceived' : IDL.Nat,
+    'tier' : ReputationTier,
+    'contributionCount' : IDL.Nat,
+    'isVerified' : IDL.Bool,
+    'isNewAccount' : IDL.Bool,
+    'accountAgeInDays' : IDL.Nat,
+  });
   
   return IDL.Service({
+    'analyzeActivityPatterns' : IDL.Func([], [IDL.Text], []),
+    'approveVerified' : IDL.Func([UserId], [IDL.Text], []),
     'createAidPoint' : IDL.Func(
         [
           IDL.Variant({
@@ -474,10 +679,27 @@ export const idlFactory = ({ IDL }) => {
         [ResourcePublic],
         [],
       ),
+    'endorseUser' : IDL.Func([UserId, IDL.Text], [IDL.Text], []),
+    'flagUser' : IDL.Func([UserId, IDL.Text, FlagSeverity], [IDL.Nat], []),
     'getAlert' : IDL.Func([AlertId], [IDL.Opt(AlertPublic)], ['query']),
+    'getAnomalyReports' : IDL.Func(
+        [],
+        [IDL.Vec(AnomalyReportPublic)],
+        ['query'],
+      ),
     'getDirectThreadMessages' : IDL.Func(
         [UserId],
         [IDL.Vec(DirectMessagePublic)],
+        ['query'],
+      ),
+    'getEndorsementRequests' : IDL.Func(
+        [],
+        [IDL.Vec(EndorsementPublic)],
+        ['query'],
+      ),
+    'getFlagsAgainst' : IDL.Func(
+        [UserId],
+        [IDL.Vec(UserFlagPublic)],
         ['query'],
       ),
     'getMessages' : IDL.Func(
@@ -485,13 +707,32 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Vec(MessagePublic)],
         ['query'],
       ),
+    'getMyEndorsements' : IDL.Func([], [IDL.Vec(EndorsementPublic)], ['query']),
+    'getMyEndorsementsGiven' : IDL.Func(
+        [],
+        [IDL.Vec(EndorsementPublic)],
+        ['query'],
+      ),
+    'getMyFlags' : IDL.Func([], [IDL.Vec(UserFlagPublic)], ['query']),
+    'getMyFlagsGiven' : IDL.Func([], [IDL.Vec(UserFlagPublic)], ['query']),
     'getMyProfile' : IDL.Func([], [IDL.Opt(UserProfilePublic)], ['query']),
+    'getMyReputationLog' : IDL.Func([], [IDL.Vec(ReputationEntry)], ['query']),
     'getMyResourceNotifications' : IDL.Func(
         [],
         [IDL.Vec(ResourceResponsePublic)],
         ['query'],
       ),
     'getMyThreads' : IDL.Func([], [IDL.Vec(ThreadSummary)], ['query']),
+    'getPendingVerifiedApplications' : IDL.Func(
+        [],
+        [IDL.Vec(VerifiedApplicationPublic)],
+        ['query'],
+      ),
+    'getPublicProfile' : IDL.Func(
+        [UserId],
+        [IDL.Opt(PublicUserProfile)],
+        ['query'],
+      ),
     'getUnreadDirectMessageCount' : IDL.Func([], [IDL.Nat], ['query']),
     'getUnreadNotificationCount' : IDL.Func([], [IDL.Nat], ['query']),
     'getUserProfile' : IDL.Func(
@@ -499,6 +740,7 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Opt(UserProfilePublic)],
         ['query'],
       ),
+    'isNewAccount' : IDL.Func([], [IDL.Bool], ['query']),
     'listAidPoints' : IDL.Func([], [IDL.Vec(AidPointPublic)], ['query']),
     'listAlerts' : IDL.Func([], [IDL.Vec(AlertPublic)], ['query']),
     'listChannels' : IDL.Func([], [IDL.Vec(Channel)], ['query']),
@@ -517,7 +759,11 @@ export const idlFactory = ({ IDL }) => {
     'markNotificationRead' : IDL.Func([ResponseId], [], []),
     'moderateMessage' : IDL.Func([MessageId], [], []),
     'registerOrUpdateProfile' : IDL.Func([IDL.Text], [UserProfilePublic], []),
+    'rejectVerified' : IDL.Func([UserId, IDL.Text], [IDL.Text], []),
+    'requestVerified' : IDL.Func([], [IDL.Text], []),
     'resolveAlert' : IDL.Func([AlertId], [], []),
+    'resolveAnomalyReport' : IDL.Func([IDL.Nat, IDL.Text], [IDL.Text], []),
+    'resolveFlag' : IDL.Func([IDL.Nat, IDL.Bool], [], []),
     'respondToResource' : IDL.Func(
         [ResourceId, ResponseType, IDL.Text],
         [ResourceResponsePublic],

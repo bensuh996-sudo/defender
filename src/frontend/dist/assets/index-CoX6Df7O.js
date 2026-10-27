@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/DashboardPage-BLw37HY2.js","assets/backend.d-Cx2jiEP8.js","assets/dialog-Dr3SGLhI.js","assets/index-C1atFYRj.js","assets/skeleton-D6_mzxkD.js","assets/useQueries-pSPXpU9U.js","assets/clock-CTM8kuej.js","assets/utensils-Ce5ySjJX.js","assets/index-D0i4inCC.js","assets/MessagingPage-BpWzcrAG.js","assets/tabs-C6q_Hhc6.js","assets/textarea-CEln0dI8.js","assets/ResourcesPage-DKlhgJLq.js","assets/index-CufPuMvj.js","assets/star-DcQp-UGu.js","assets/circle-check-big-B0lv4Wqg.js","assets/InfoPage-D4TLZ7Y0.js","assets/ProfilePage-y1B1qJy0.js","assets/SituationMapPage-BQv3J-K4.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/DashboardPage-Ck5nLGbL.js","assets/backend.d-B28cjpDP.js","assets/MapView-CucDkFGn.js","assets/MapView-B1Wy2v0G.css","assets/label-C3LI1IzE.js","assets/useQueries-DohLkCbc.js","assets/input-CrUxCuAf.js","assets/skeleton-DKDEm5x5.js","assets/clock-CPoTDhL_.js","assets/refresh-cw-DcAgOH_W.js","assets/index-DAcEkptp.js","assets/house-zgR4Wz1B.js","assets/droplets-C9OLzmHg.js","assets/MessagingPage-B2A3HT1c.js","assets/index-D16PABPS.js","assets/tabs-Db2a5Fk0.js","assets/ResourcesPage-C7uMg-0l.js","assets/chevron-down-Ywy4THgF.js","assets/star-DelrcPfx.js","assets/index-DXtTWJg8.js","assets/InfoPage-C7op-mgE.js","assets/index-BOQHVFTm.js","assets/ProfilePage-DWUlQsl9.js","assets/SituationMapPage-C_CLBuLX.js","assets/CivilDefencePage-BHnCBW5I.js"])))=>i.map(i=>d[i]);
 var __defProp = Object.defineProperty;
 var __typeError = (msg) => {
   throw TypeError(msg);
@@ -75,6 +75,7 @@ function _mergeNamespaces(n, m2) {
     fetch(link.href, fetchOpts);
   }
 })();
+var commonjsGlobal = typeof globalThis !== "undefined" ? globalThis : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : {};
 function getDefaultExportFromCjs(x2) {
   return x2 && x2.__esModule && Object.prototype.hasOwnProperty.call(x2, "default") ? x2["default"] : x2;
 }
@@ -29037,12 +29038,29 @@ const UserContext = reactExports.createContext({
   },
   isLoading: false,
   setIsLoading: () => {
+  },
+  isNewAccount: false,
+  setIsNewAccount: () => {
   }
 });
 function UserProvider({ children }) {
   const [user, setUser] = reactExports.useState(null);
   const [isLoading, setIsLoading] = reactExports.useState(false);
-  return /* @__PURE__ */ jsxRuntimeExports.jsx(UserContext.Provider, { value: { user, setUser, isLoading, setIsLoading }, children });
+  const [isNewAccount, setIsNewAccount] = reactExports.useState(false);
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(
+    UserContext.Provider,
+    {
+      value: {
+        user,
+        setUser,
+        isLoading,
+        setIsLoading,
+        isNewAccount,
+        setIsNewAccount
+      },
+      children
+    }
+  );
 }
 function useUser() {
   return reactExports.useContext(UserContext);
@@ -29233,9 +29251,24 @@ const translations = {
   type: { pl: "Typ", en: "Type" },
   description: { pl: "Opis", en: "Description" },
   // Footer
-  footer_version: { pl: "Wersja 1.0.0-DEMO", en: "Version 1.0.0-DEMO" },
+  footer_version: { pl: "Wersja 12.0.0", en: "Version 12.0.0" },
   footer_emergency: { pl: "Zasoby awaryjne", en: "Emergency resources" },
-  footer_built: { pl: "Zbudowano z Caffeine.ai", en: "Built with Caffeine.ai" }
+  footer_built: { pl: "Zbudowano z Caffeine.ai", en: "Built with Caffeine.ai" },
+  // Civil Defence
+  nav_civil_defence: { pl: "Obrona Cywilna", en: "Civil Defence" },
+  civil_defence_title: { pl: "OBRONA CYWILNA", en: "CIVIL DEFENCE" },
+  civil_defence_subtitle: {
+    pl: "Procedury i zasady postępowania w sytuacjach kryzysowych",
+    en: "Procedures and guidelines for crisis situations"
+  },
+  civil_defence_warning: {
+    pl: "W razie rzeczywistego zagrożenia stosuj się do oficjalnych komunikatów władz",
+    en: "In case of real emergency, follow official government communications"
+  },
+  civil_defence_download: {
+    pl: "Pobierz oficjalny poradnik BBN",
+    en: "Download official BBN guide"
+  }
 };
 function useTranslation() {
   const { language } = useLanguage();
@@ -34569,14 +34602,26 @@ const createLucideIcon = (iconName, iconNode) => {
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$e = [
+const __iconNode$f = [
   ["path", { d: "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z", key: "1rqfz7" }],
   ["path", { d: "M14 2v4a2 2 0 0 0 2 2h4", key: "tnqrlb" }],
   ["path", { d: "M10 9H8", key: "b1mrlr" }],
   ["path", { d: "M16 13H8", key: "t4e002" }],
   ["path", { d: "M16 17H8", key: "z1uh3a" }]
 ];
-const FileText = createLucideIcon("file-text", __iconNode$e);
+const FileText = createLucideIcon("file-text", __iconNode$f);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$e = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20", key: "13o1zl" }],
+  ["path", { d: "M2 12h20", key: "9i4pu4" }]
+];
+const Globe = createLucideIcon("globe", __iconNode$e);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -34584,32 +34629,31 @@ const FileText = createLucideIcon("file-text", __iconNode$e);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$d = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20", key: "13o1zl" }],
-  ["path", { d: "M2 12h20", key: "9i4pu4" }]
-];
-const Globe = createLucideIcon("globe", __iconNode$d);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$c = [
   ["rect", { width: "7", height: "9", x: "3", y: "3", rx: "1", key: "10lvy0" }],
   ["rect", { width: "7", height: "5", x: "14", y: "3", rx: "1", key: "16une8" }],
   ["rect", { width: "7", height: "9", x: "14", y: "12", rx: "1", key: "1hutg5" }],
   ["rect", { width: "7", height: "5", x: "3", y: "16", rx: "1", key: "ldoo1y" }]
 ];
-const LayoutDashboard = createLucideIcon("layout-dashboard", __iconNode$c);
+const LayoutDashboard = createLucideIcon("layout-dashboard", __iconNode$d);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$b = [["path", { d: "M21 12a9 9 0 1 1-6.219-8.56", key: "13zald" }]];
-const LoaderCircle = createLucideIcon("loader-circle", __iconNode$b);
+const __iconNode$c = [["path", { d: "M21 12a9 9 0 1 1-6.219-8.56", key: "13zald" }]];
+const LoaderCircle = createLucideIcon("loader-circle", __iconNode$c);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$b = [
+  ["rect", { width: "18", height: "11", x: "3", y: "11", rx: "2", ry: "2", key: "1w4ew1" }],
+  ["path", { d: "M7 11V7a5 5 0 0 1 10 0v4", key: "fwvmzm" }]
+];
+const Lock = createLucideIcon("lock", __iconNode$b);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -34617,10 +34661,11 @@ const LoaderCircle = createLucideIcon("loader-circle", __iconNode$b);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$a = [
-  ["rect", { width: "18", height: "11", x: "3", y: "11", rx: "2", ry: "2", key: "1w4ew1" }],
-  ["path", { d: "M7 11V7a5 5 0 0 1 10 0v4", key: "fwvmzm" }]
+  ["path", { d: "m16 17 5-5-5-5", key: "1bji2h" }],
+  ["path", { d: "M21 12H9", key: "dn1m92" }],
+  ["path", { d: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", key: "1uf3rs" }]
 ];
-const Lock = createLucideIcon("lock", __iconNode$a);
+const LogOut = createLucideIcon("log-out", __iconNode$a);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -34628,18 +34673,6 @@ const Lock = createLucideIcon("lock", __iconNode$a);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$9 = [
-  ["path", { d: "m16 17 5-5-5-5", key: "1bji2h" }],
-  ["path", { d: "M21 12H9", key: "dn1m92" }],
-  ["path", { d: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", key: "1uf3rs" }]
-];
-const LogOut = createLucideIcon("log-out", __iconNode$9);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$8 = [
   [
     "path",
     {
@@ -34650,7 +34683,19 @@ const __iconNode$8 = [
   ["path", { d: "M15 5.764v15", key: "1pn4in" }],
   ["path", { d: "M9 3.236v15", key: "1uimfh" }]
 ];
-const Map$1 = createLucideIcon("map", __iconNode$8);
+const Map$1 = createLucideIcon("map", __iconNode$9);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$8 = [
+  ["path", { d: "M4 12h16", key: "1lakjw" }],
+  ["path", { d: "M4 18h16", key: "19g7jn" }],
+  ["path", { d: "M4 6h16", key: "1o0s65" }]
+];
+const Menu = createLucideIcon("menu", __iconNode$8);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -34658,11 +34703,9 @@ const Map$1 = createLucideIcon("map", __iconNode$8);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$7 = [
-  ["path", { d: "M4 12h16", key: "1lakjw" }],
-  ["path", { d: "M4 18h16", key: "19g7jn" }],
-  ["path", { d: "M4 6h16", key: "1o0s65" }]
+  ["path", { d: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z", key: "1lielz" }]
 ];
-const Menu = createLucideIcon("menu", __iconNode$7);
+const MessageSquare = createLucideIcon("message-square", __iconNode$7);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -34670,16 +34713,6 @@ const Menu = createLucideIcon("menu", __iconNode$7);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$6 = [
-  ["path", { d: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z", key: "1lielz" }]
-];
-const MessageSquare = createLucideIcon("message-square", __iconNode$6);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$5 = [
   [
     "path",
     {
@@ -34691,7 +34724,21 @@ const __iconNode$5 = [
   ["polyline", { points: "3.29 7 12 12 20.71 7", key: "ousv84" }],
   ["path", { d: "m7.5 4.27 9 5.15", key: "1c824w" }]
 ];
-const Package = createLucideIcon("package", __iconNode$5);
+const Package = createLucideIcon("package", __iconNode$6);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$5 = [
+  ["path", { d: "M4.9 19.1C1 15.2 1 8.8 4.9 4.9", key: "1vaf9d" }],
+  ["path", { d: "M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5", key: "u1ii0m" }],
+  ["circle", { cx: "12", cy: "12", r: "2", key: "1c9p78" }],
+  ["path", { d: "M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5", key: "1j5fej" }],
+  ["path", { d: "M19.1 4.9C23 8.8 23 15.1 19.1 19", key: "10b0cb" }]
+];
+const Radio = createLucideIcon("radio", __iconNode$5);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -34699,13 +34746,17 @@ const Package = createLucideIcon("package", __iconNode$5);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$4 = [
-  ["path", { d: "M4.9 19.1C1 15.2 1 8.8 4.9 4.9", key: "1vaf9d" }],
-  ["path", { d: "M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5", key: "u1ii0m" }],
-  ["circle", { cx: "12", cy: "12", r: "2", key: "1c9p78" }],
-  ["path", { d: "M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5", key: "1j5fej" }],
-  ["path", { d: "M19.1 4.9C23 8.8 23 15.1 19.1 19", key: "10b0cb" }]
+  [
+    "path",
+    {
+      d: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
+      key: "oel41y"
+    }
+  ],
+  ["path", { d: "M12 8v4", key: "1got3b" }],
+  ["path", { d: "M12 16h.01", key: "1drbdi" }]
 ];
-const Radio = createLucideIcon("radio", __iconNode$4);
+const ShieldAlert = createLucideIcon("shield-alert", __iconNode$4);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -34832,6 +34883,7 @@ function Layout({ children }) {
       icon: Map$1,
       label: language === "pl" ? "Mapa Sytuacyjna" : "Situation Map"
     },
+    { to: "/civil-defence", icon: ShieldAlert, label: t("nav_civil_defence") },
     { to: "/profile", icon: User, label: t("nav_profile") }
   ];
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col h-screen bg-background overflow-hidden", children: [
@@ -34928,7 +34980,7 @@ function Layout({ children }) {
         },
         item.to
       )) }) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("main", { className: "flex-1 overflow-auto bg-background", children })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("main", { className: "flex-1 overflow-hidden bg-background flex flex-col", children })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("nav", { className: "md:hidden flex border-t border-border bg-card shrink-0 z-30", children: navItems.map(({ to, icon, label }) => /* @__PURE__ */ jsxRuntimeExports.jsx(
       MobileTabLink,
@@ -42974,12 +43026,13 @@ function LoginPage() {
     }
   );
 }
-const DashboardPage = reactExports.lazy(() => __vitePreload(() => import("./DashboardPage-BLw37HY2.js"), true ? __vite__mapDeps([0,1,2,3,4,5,6,7,8]) : void 0));
-const MessagingPage = reactExports.lazy(() => __vitePreload(() => import("./MessagingPage-BpWzcrAG.js"), true ? __vite__mapDeps([9,5,3,10,11,8,6]) : void 0));
-const ResourcesPage = reactExports.lazy(() => __vitePreload(() => import("./ResourcesPage-DKlhgJLq.js"), true ? __vite__mapDeps([12,2,3,13,10,4,11,5,8,1,14,15]) : void 0));
-const InfoPage = reactExports.lazy(() => __vitePreload(() => import("./InfoPage-D4TLZ7Y0.js"), true ? __vite__mapDeps([16,5,2,3,13,4,11,15]) : void 0));
-const ProfilePage = reactExports.lazy(() => __vitePreload(() => import("./ProfilePage-y1B1qJy0.js"), true ? __vite__mapDeps([17,5,4,14,6,15]) : void 0));
-const SituationMapPage = reactExports.lazy(() => __vitePreload(() => import("./SituationMapPage-BQv3J-K4.js"), true ? __vite__mapDeps([18,1,5,7,8,6]) : void 0));
+const DashboardPage = reactExports.lazy(() => __vitePreload(() => import("./DashboardPage-Ck5nLGbL.js"), true ? __vite__mapDeps([0,1,2,3,4,5,6,7,8,9,10,11,12]) : void 0));
+const MessagingPage = reactExports.lazy(() => __vitePreload(() => import("./MessagingPage-B2A3HT1c.js"), true ? __vite__mapDeps([13,5,14,15,10,8]) : void 0));
+const ResourcesPage = reactExports.lazy(() => __vitePreload(() => import("./ResourcesPage-C7uMg-0l.js"), true ? __vite__mapDeps([16,4,5,6,15,14,17,18,19,7,10,11,12,1]) : void 0));
+const InfoPage = reactExports.lazy(() => __vitePreload(() => import("./InfoPage-C7op-mgE.js"), true ? __vite__mapDeps([20,5,4,6,7,19,21,17]) : void 0));
+const ProfilePage = reactExports.lazy(() => __vitePreload(() => import("./ProfilePage-DWUlQsl9.js"), true ? __vite__mapDeps([22,1,5,14,18,4,7,19,21,8,9,17,10]) : void 0));
+const SituationMapPage = reactExports.lazy(() => __vitePreload(() => import("./SituationMapPage-C_CLBuLX.js"), true ? __vite__mapDeps([23,1,2,3,4,5,6,9,12,11,10,8]) : void 0));
+const CivilDefencePage = reactExports.lazy(() => __vitePreload(() => import("./CivilDefencePage-BHnCBW5I.js"), true ? __vite__mapDeps([24,11,17]) : void 0));
 function PageLoader() {
   return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex-1 flex items-center justify-center bg-background", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col items-center gap-3", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" }),
@@ -43042,6 +43095,11 @@ const mapRoute = createRoute({
   path: "/map",
   component: SituationMapPage
 });
+const civilDefenceRoute = createRoute({
+  getParentRoute: () => protectedRoute,
+  path: "/civil-defence",
+  component: CivilDefencePage
+});
 const routeTree = rootRoute.addChildren([
   loginRoute,
   protectedRoute.addChildren([
@@ -43050,7 +43108,8 @@ const routeTree = rootRoute.addChildren([
     resourcesRoute,
     infoRoute,
     profileRoute,
-    mapRoute
+    mapRoute,
+    civilDefenceRoute
   ])
 ]);
 const router = createRouter({
@@ -43084,98 +43143,108 @@ ReactDOM.createRoot(document.getElementById("root")).render(
 );
 console.debug("[Defender] II_URL:", II_URL);
 export {
-  HttpAgent as $,
-  TimeoutWaitingForResponseErrorCode as A,
+  ReadRequestType as $,
+  useAuth as A,
   Badge as B,
-  utf8ToBytes as C,
-  MissingRootKeyErrorCode as D,
-  ExternalError as E,
+  ProtocolError as C,
+  TimeoutWaitingForResponseErrorCode as D,
+  utf8ToBytes as E,
   FileText as F,
-  Certificate as G,
-  lookupResultToBuffer as H,
-  RequestStatusResponseStatus as I,
-  UnknownError as J,
-  RequestStatusDoneNoReplyErrorCode as K,
+  ExternalError as G,
+  MissingRootKeyErrorCode as H,
+  Certificate as I,
+  lookupResultToBuffer as J,
+  RequestStatusResponseStatus as K,
   Lock as L,
-  MessageSquare as M,
-  RejectError as N,
-  CertifiedRejectErrorCode as O,
+  MotionConfigContext as M,
+  UnknownError as N,
+  RequestStatusDoneNoReplyErrorCode as O,
   Package as P,
-  UNREACHABLE_ERROR as Q,
-  React$4 as R,
+  RejectError as Q,
+  Radio as R,
   Shield as S,
   TriangleAlert as T,
   User as U,
-  InputError as V,
-  InvalidReadStateRequestErrorCode as W,
+  CertifiedRejectErrorCode as V,
+  UNREACHABLE_ERROR as W,
   X,
-  ReadRequestType as Y,
-  IDL as Z,
-  MissingCanisterIdErrorCode as _,
+  InputError as Y,
+  InvalidReadStateRequestErrorCode as Z,
+  __vitePreload as _,
   Button as a,
-  encode$2 as a0,
-  QueryResponseStatus as a1,
-  UncertifiedRejectErrorCode as a2,
-  isV3ResponseBody as a3,
-  isV2ResponseBody as a4,
-  UncertifiedRejectUpdateErrorCode as a5,
-  UnexpectedErrorCode as a6,
-  decode$2 as a7,
-  Subscribable as a8,
-  pendingThenable as a9,
-  Float64 as aA,
-  Int as aB,
-  Null as aC,
-  Bool as aD,
-  resolveEnabled as aa,
-  shallowEqualObjects as ab,
-  resolveStaleTime as ac,
-  noop$7 as ad,
-  environmentManager as ae,
-  isValidTimeout as af,
-  timeUntilStale as ag,
-  timeoutManager as ah,
-  focusManager as ai,
-  fetchState as aj,
-  replaceData as ak,
-  notifyManager as al,
-  hashKey as am,
-  getDefaultState as an,
-  shouldThrowError as ao,
-  useInternetIdentity as ap,
-  createActorWithConfig as aq,
-  Record as ar,
-  Variant as as,
-  Service as at,
-  Func as au,
-  Nat as av,
-  Vec as aw,
-  Opt as ax,
-  Principal2 as ay,
-  Text as az,
-  useComposedRefs as b,
-  createLucideIcon as c,
-  cn as d,
-  useUser as e,
-  useQueryClient as f,
-  Principal$1 as g,
-  reactDomExports as h,
-  useAuth as i,
+  IDL as a0,
+  MissingCanisterIdErrorCode as a1,
+  HttpAgent as a2,
+  encode$2 as a3,
+  QueryResponseStatus as a4,
+  UncertifiedRejectErrorCode as a5,
+  isV3ResponseBody as a6,
+  isV2ResponseBody as a7,
+  UncertifiedRejectUpdateErrorCode as a8,
+  UnexpectedErrorCode as a9,
+  Service as aA,
+  Func as aB,
+  Nat as aC,
+  Principal2 as aD,
+  Text as aE,
+  Float64 as aF,
+  Int as aG,
+  Null as aH,
+  Bool as aI,
+  createSlot as aJ,
+  JSON_KEY_PRINCIPAL as aK,
+  base32Decode as aL,
+  base32Encode as aM,
+  getCrc32 as aN,
+  decode$2 as aa,
+  Subscribable as ab,
+  pendingThenable as ac,
+  resolveEnabled as ad,
+  shallowEqualObjects as ae,
+  resolveStaleTime as af,
+  noop$7 as ag,
+  environmentManager as ah,
+  isValidTimeout as ai,
+  timeUntilStale as aj,
+  timeoutManager as ak,
+  focusManager as al,
+  fetchState as am,
+  replaceData as an,
+  notifyManager as ao,
+  hashKey as ap,
+  getDefaultState as aq,
+  shouldThrowError as ar,
+  useInternetIdentity as as,
+  createActorWithConfig as at,
+  React$4 as au,
+  composeRefs as av,
+  Record as aw,
+  Variant as ax,
+  Opt as ay,
+  Vec as az,
+  LoaderCircle as b,
+  useLanguage as c,
+  createLucideIcon as d,
+  cn as e,
+  useComposedRefs as f,
+  useConstant as g,
+  PresenceContext as h,
+  isHTMLElement as i,
   jsxRuntimeExports as j,
-  createSlot as k,
-  composeRefs as l,
+  usePresence as k,
+  useIsomorphicLayoutEffect as l,
   motion as m,
-  useLanguage as n,
+  LayoutGroupContext as n,
   o,
-  MotionConfigContext as p,
-  isHTMLElement as q,
+  ShieldAlert as p,
+  useUser as q,
   reactExports as r,
-  useConstant as s,
-  PresenceContext as t,
+  useQueryClient as s,
+  Principal$1 as t,
   useTranslation as u,
   vt as v,
-  usePresence as w,
-  useIsomorphicLayoutEffect as x,
-  LayoutGroupContext as y,
-  ProtocolError as z
+  MessageSquare as w,
+  getDefaultExportFromCjs as x,
+  commonjsGlobal as y,
+  reactDomExports as z
 };

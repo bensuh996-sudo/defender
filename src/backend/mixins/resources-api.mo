@@ -22,9 +22,10 @@ mixin (
     let profile = UserLib.ensureProfile(users, caller, "");
     let id = nextResourceId.value;
     nextResourceId.value := id + 1;
+    let repScore : Nat = if (profile.reputationScore > 0) profile.reputationScore.toNat() else 0;
     let res = ResLib.createResource(
       resources, id, resourceType, quantity, location, description,
-      offerType, caller, profile.reputationScore,
+      offerType, caller, repScore,
     );
     res.toPublic();
   };

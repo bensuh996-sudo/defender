@@ -1,5 +1,6 @@
 import List "mo:core/List";
 import Principal "mo:core/Principal";
+import Migration "migration";
 import UserTypes "types/users";
 import AlertTypes "types/alerts";
 import MsgTypes "types/messaging";
@@ -8,6 +9,7 @@ import InfoTypes "types/infoposts";
 import DMTypes "types/direct-messaging";
 import AlertLib "lib/alerts";
 import MsgLib "lib/messaging";
+import DMLib "lib/direct-messaging";
 import ResLib "lib/resources";
 import InfoLib "lib/infoposts";
 import UsersApi "mixins/users-api";
@@ -20,6 +22,9 @@ import DirectMessagingApi "mixins/direct-messaging-api";
 
 
 
+
+
+(with migration = Migration.run)
 actor {
   // --- Users ---
   let users = List.empty<UserTypes.UserProfile>();
@@ -52,6 +57,19 @@ actor {
   let directMessages = List.empty<DMTypes.DirectMessage>();
   let nextDirectMessageId = { var value : Nat = 0 };
 
+  // --- Reputation / Flags ---
+  let flags = List.empty<UserTypes.UserFlag>();
+  let nextFlagId = { var value : Nat = 0 };
+  let nextRepEntryId = { var value : Nat = 0 };
+
+  // --- Stage 2: Trust Network & Anomaly Detection ---
+  let endorsements = List.empty<UserTypes.Endorsement>();
+  let verifiedApplications = List.empty<UserTypes.VerifiedApplication>();
+  let anomalyReports = List.empty<UserTypes.AnomalyReport>();
+  let nextEndorsementId = { var value : Nat = 0 };
+  let nextApplicationId = { var value : Nat = 0 };
+  let nextAnomalyId = { var value : Nat = 0 };
+
   // --- Seed Data ---
   let samplePrincipal1 = Principal.fromText("aaaaa-aa");
   let samplePrincipal2 = Principal.fromText("2vxsx-fae");
@@ -82,6 +100,41 @@ actor {
   let _ch2 = MsgLib.createChannel(channels, nextChannelId.value, "Wsparcie Medyczne / Medical Support", "Pomoc medyczna i pierwsza pomoc", #public_, samplePrincipal1);
   nextChannelId.value := nextChannelId.value + 1;
 
+  // Seed: messages for Ogólny channel (id=0)
+  let _m0 = MsgLib.sendMessage(messages, nextMessageId.value, 0, samplePrincipal1, "Sytuacja na wschodzie stabilna, ale wymagamy stałego monitorowania. Proszę o regularne raporty.");
+  nextMessageId.value := nextMessageId.value + 1;
+  let _m1 = MsgLib.sendMessage(messages, nextMessageId.value, 0, samplePrincipal2, "Potwierdzam – patrole w sektorze 4 bez incydentów. Koordynacja z jednostkami lokalnymi trwa.");
+  nextMessageId.value := nextMessageId.value + 1;
+  let _m2 = MsgLib.sendMessage(messages, nextMessageId.value, 0, samplePrincipal1, "Prośba do wszystkich koordynatorów: zameldujcie się do godziny 18:00 z raportem dobowym.");
+  nextMessageId.value := nextMessageId.value + 1;
+  let _m3 = MsgLib.sendMessage(messages, nextMessageId.value, 0, samplePrincipal2, "Ewakuacja cywilów ze strefy B zakończona. Wszyscy bezpieczni, zakwaterowani w centrum pomocowym.");
+  nextMessageId.value := nextMessageId.value + 1;
+
+  // Seed: messages for Logistyka channel (id=1)
+  let _m4 = MsgLib.sendMessage(messages, nextMessageId.value, 1, samplePrincipal1, "Transport konwoju żywnościowego zaplanowany na jutro o 06:00. Trasa: magazyn centralny → sektor 3 → sektor 7.");
+  nextMessageId.value := nextMessageId.value + 1;
+  let _m5 = MsgLib.sendMessage(messages, nextMessageId.value, 1, samplePrincipal2, "Zapasy wody w sektorze 5 krytycznie niskie. Potrzebuję potwierdzenia dostawy zbiorników do końca dnia.");
+  nextMessageId.value := nextMessageId.value + 1;
+  let _m6 = MsgLib.sendMessage(messages, nextMessageId.value, 1, samplePrincipal1, "Dostawa potwierdzona. Trzy cysterny po 5000 litrów wyjeżdżają z bazy o 14:00.");
+  nextMessageId.value := nextMessageId.value + 1;
+  let _m7 = MsgLib.sendMessage(messages, nextMessageId.value, 1, samplePrincipal2, "Magazyn w dzielnicy północnej przyjął 800 kg artykułów spożywczych. Inwentaryzacja w toku, raport jutro rano.");
+  nextMessageId.value := nextMessageId.value + 1;
+
+  // Seed: messages for Wsparcie Medyczne channel (id=2)
+  let _m8 = MsgLib.sendMessage(messages, nextMessageId.value, 2, samplePrincipal1, "Punkt medyczny przy ul. Szpitalnej przyjął 34 osoby. Potrzebujemy dodatkowych bandaży i środków dezynfekcji.");
+  nextMessageId.value := nextMessageId.value + 1;
+  let _m9 = MsgLib.sendMessage(messages, nextMessageId.value, 2, samplePrincipal2, "Ekipa ratownicza wysłana z zaopatrzeniem. Dotrą do punktu za ok. 45 minut.");
+  nextMessageId.value := nextMessageId.value + 1;
+  let _m10 = MsgLib.sendMessage(messages, nextMessageId.value, 2, samplePrincipal1, "Uwaga: u kilku poszkodowanych objawy hipotermii. Pilnie potrzebne koce termiczne i ciepłe napoje.");
+  nextMessageId.value := nextMessageId.value + 1;
+  let _m11 = MsgLib.sendMessage(messages, nextMessageId.value, 2, samplePrincipal2, "Karetka dotarła na miejsce. Dwoje pacjentów przetransportowanych do szpitala polowego. Stan stabilny.");
+  nextMessageId.value := nextMessageId.value + 1;
+
+  // Seed: direct messages between sample principals
+  let _dm0 = DMLib.addDirectMessage(directMessages, nextDirectMessageId, samplePrincipal1, samplePrincipal2, "Czy możesz mi podesłać raport z sektora 2? Potrzebuję danych do koordynacji ewakuacji.");
+  let _dm1 = DMLib.addDirectMessage(directMessages, nextDirectMessageId, samplePrincipal2, samplePrincipal1, "Oczywiście, raport jest gotowy. Wysyłam teraz – 47 rodzin wymaga pomocy, priorytety: osoby starsze i dzieci.");
+  let _dm2 = DMLib.addDirectMessage(directMessages, nextDirectMessageId, samplePrincipal1, samplePrincipal2, "Dziękuję. Organizuję transport na jutro o 08:00. Czy możesz koordynować ze swoją stroną?");
+
   // Seed: 2 sample resources
   let _r0 = ResLib.createResource(resources, nextResourceId.value, #food, "200 kg mąki, 100 konserw", "Magazyn Centralny, ul. Prosta 1", "Oferuję zapasy żywnościowe dla 50 rodzin", #offer, samplePrincipal1, 0);
   nextResourceId.value := nextResourceId.value + 1;
@@ -98,11 +151,11 @@ actor {
   nextPostId.value := nextPostId.value + 1;
 
   // --- Mixin composition ---
-  include UsersApi(users);
+  include UsersApi(users, flags, nextFlagId, nextRepEntryId, endorsements, verifiedApplications, anomalyReports, nextEndorsementId, nextApplicationId, nextAnomalyId);
   include AlertsApi(alerts, aidPoints, users, nextAlertId, nextAidPointId);
   include MessagingApi(channels, messages, nextChannelId, nextMessageId);
   include ResourcesApi(resources, users, nextResourceId);
   include ResourceResponsesApi(resources, resourceResponses, users, alerts, nextResponseId, nextAlertId);
-  include InfoPostsApi(posts, users, nextPostId);
+  include InfoPostsApi(posts, users, nextPostId, nextRepEntryId);
   include DirectMessagingApi(directMessages, nextDirectMessageId);
 };

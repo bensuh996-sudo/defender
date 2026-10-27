@@ -1,9 +1,14 @@
-import { n as useLanguage, r as reactExports, j as jsxRuntimeExports, X, m as motion, B as Badge, S as Shield, P as Package, T as TriangleAlert } from "./index-B7BsGDo3.js";
-import { A as AlertStatus, R as ResourceType, D as Droplets, H as House, a as AlertType, b as AlertSeverity, V as Variant_exhausted_available_limited } from "./backend.d-Cx2jiEP8.js";
-import { u as useListAlerts, a as useListAidPoints } from "./useQueries-pSPXpU9U.js";
-import { M as MapPin, A as Activity, R as RefreshCw, U as Utensils, S as Stethoscope, a as Skull } from "./utensils-Ce5ySjJX.js";
-import { A as AnimatePresence } from "./index-D0i4inCC.js";
-import { C as Clock } from "./clock-CTM8kuej.js";
+import { c as useLanguage, r as reactExports, j as jsxRuntimeExports, X, m as motion, B as Badge, S as Shield, P as Package, T as TriangleAlert, a as Button, b as LoaderCircle } from "./index-CoX6Df7O.js";
+import { A as AlertStatus, R as ResourceType, a as AlertType, b as AlertSeverity, V as Variant_exhausted_available_limited } from "./backend.d-B28cjpDP.js";
+import { M as MapPin, R as Route, U as Utensils, a as MapView, S as Stethoscope, b as Skull } from "./MapView-CucDkFGn.js";
+import { D as Dialog, a as DialogContent, b as DialogHeader, c as DialogTitle, L as Label } from "./label-C3LI1IzE.js";
+import { I as Input } from "./input-CrUxCuAf.js";
+import { u as useListAlerts, a as useListAidPoints, c as useCreateAidPoint, T as Textarea } from "./useQueries-DohLkCbc.js";
+import { A as Activity, R as RefreshCw } from "./refresh-cw-DcAgOH_W.js";
+import { D as Droplets } from "./droplets-C9OLzmHg.js";
+import { H as House } from "./house-zgR4Wz1B.js";
+import { A as AnimatePresence } from "./index-DAcEkptp.js";
+import { C as Clock } from "./clock-CPoTDhL_.js";
 const RESOURCE_FILTERS = [
   {
     type: ResourceType.food,
@@ -118,107 +123,187 @@ function timeAgo(ts, lang) {
   const hrs = Math.floor(mins / 60);
   return lang === "pl" ? `${hrs}h temu` : `${hrs}h ago`;
 }
-function MapCanvas({
-  aidPoints,
-  alerts,
-  activeFilters,
-  selectedPoint,
-  onSelectPoint,
-  lang
-}) {
-  const filtered = aidPoints.filter(
-    (p) => activeFilters.size === 0 || activeFilters.has(p.aidType)
-  );
-  const activeAlerts = alerts.filter((a) => a.status === AlertStatus.active);
-  const lats = filtered.map((p) => p.lat);
-  const lngs = filtered.map((p) => p.lng);
-  const minLat = lats.length ? Math.min(...lats) : 0;
-  const maxLat = lats.length ? Math.max(...lats) : 1;
-  const minLng = lngs.length ? Math.min(...lngs) : 0;
-  const maxLng = lngs.length ? Math.max(...lngs) : 1;
-  const rangeLat = maxLat - minLat || 1;
-  const rangeLng = maxLng - minLng || 1;
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs(
-    "div",
+function AddAidPointModal({ lngLat, onClose, lang }) {
+  const createAidPoint = useCreateAidPoint();
+  const [aidType, setAidType] = reactExports.useState(ResourceType.food);
+  const [quantity, setQuantity] = reactExports.useState("1");
+  const [contactInfo, setContactInfo] = reactExports.useState("");
+  const [description, setDescription] = reactExports.useState("");
+  const [error, setError] = reactExports.useState(null);
+  if (!lngLat) return null;
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError(null);
+    const qty = Number.parseInt(quantity, 10);
+    if (!contactInfo.trim()) {
+      setError(
+        lang === "pl" ? "Dane kontaktowe są wymagane." : "Contact info is required."
+      );
+      return;
+    }
+    if (Number.isNaN(qty) || qty < 1) {
+      setError(
+        lang === "pl" ? "Ilość musi być liczbą większą od 0." : "Quantity must be greater than 0."
+      );
+      return;
+    }
+    try {
+      await createAidPoint.mutateAsync({
+        aidType,
+        quantity: qty,
+        lat: lngLat.lat,
+        lng: lngLat.lng,
+        contactInfo: contactInfo.trim()
+      });
+      setAidType(ResourceType.food);
+      setQuantity("1");
+      setContactInfo("");
+      setDescription("");
+      onClose();
+    } catch {
+      setError(
+        lang === "pl" ? "Błąd podczas dodawania punktu. Spróbuj ponownie." : "Failed to add point. Please try again."
+      );
+    }
+  };
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(Dialog, { open: !!lngLat, onOpenChange: (open) => !open && onClose(), children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    DialogContent,
     {
-      className: "relative w-full h-full overflow-hidden bg-muted/5",
-      style: {
-        backgroundImage: "linear-gradient(oklch(0.55 0.18 142 / 0.06) 1px, transparent 1px), linear-gradient(90deg, oklch(0.55 0.18 142 / 0.06) 1px, transparent 1px)",
-        backgroundSize: "32px 32px"
-      },
-      "data-ocid": "situation-map-canvas",
+      className: "bg-card border border-border max-w-md p-0 rounded-none",
+      "data-ocid": "situation-add-aid-point-dialog",
       children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "absolute top-2 left-2 font-mono text-[9px] text-muted-foreground/40 uppercase", children: "N" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "absolute bottom-2 left-2 font-mono text-[9px] text-muted-foreground/40 uppercase", children: "S" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "absolute top-2 right-2 font-mono text-[9px] text-muted-foreground/40 uppercase", children: "E" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "absolute bottom-2 right-2 font-mono text-[9px] text-muted-foreground/40 uppercase", children: "W" }),
-        activeAlerts.slice(0, 4).map((alert, i) => {
-          const seed = i / (activeAlerts.length || 1);
-          return /* @__PURE__ */ jsxRuntimeExports.jsx(
-            motion.div,
+        /* @__PURE__ */ jsxRuntimeExports.jsx(DialogHeader, { className: "px-5 pt-5 pb-3 border-b border-border", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(DialogTitle, { className: "font-mono text-sm uppercase tracking-widest text-foreground flex items-center gap-2", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(MapPin, { size: 14, className: "text-accent" }),
+            lang === "pl" ? "Nowy Punkt Pomocy" : "New Aid Point"
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            Button,
             {
-              initial: { opacity: 0, scale: 0.6 },
-              animate: { opacity: 1, scale: 1 },
-              transition: { delay: i * 0.1 },
-              className: "absolute rounded-full border border-destructive/30 bg-destructive/5 pointer-events-none",
-              style: {
-                width: 80 + i * 20,
-                height: 80 + i * 20,
-                left: `${20 + seed * 55}%`,
-                top: `${15 + seed * 50}%`,
-                transform: "translate(-50%, -50%)"
+              variant: "ghost",
+              size: "icon",
+              onClick: onClose,
+              className: "text-muted-foreground hover:text-foreground h-7 w-7",
+              "aria-label": "Zamknij",
+              "data-ocid": "situation-add-point-close-button",
+              children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 14 })
+            }
+          )
+        ] }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("form", { onSubmit: handleSubmit, className: "px-5 py-4 space-y-4", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "font-mono text-[11px] text-muted-foreground flex items-center gap-1.5", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(MapPin, { size: 10, className: "text-accent" }),
+            "📍",
+            " ",
+            lngLat.lat.toFixed(4),
+            ", ",
+            lngLat.lng.toFixed(4)
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-1.5", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Label, { className: "font-mono text-[10px] uppercase tracking-widest text-muted-foreground", children: "Typ pomocy" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs(
+              "select",
+              {
+                value: aidType,
+                onChange: (e) => setAidType(e.target.value),
+                className: "w-full bg-background border border-input px-3 py-2 font-mono text-xs text-foreground focus:outline-none focus:border-accent/50 transition-smooth appearance-none",
+                "data-ocid": "situation-add-point-type-select",
+                children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: ResourceType.food, children: "Jedzenie" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: ResourceType.water, children: "Woda" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: ResourceType.shelter, children: "Schronienie" })
+                ]
               }
-            },
-            String(alert.id)
-          );
-        }),
-        filtered.length === 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "absolute inset-0 flex flex-col items-center justify-center gap-3", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(MapPin, { size: 32, className: "text-muted-foreground opacity-20" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-mono text-xs text-muted-foreground uppercase tracking-widest", children: lang === "pl" ? "Brak punktów pomocy" : "No aid points" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(AnimatePresence, { children: filtered.map((point, idx) => {
-          const xPct = (point.lng - minLng) / rangeLng * 80 + 10;
-          const yPct = (maxLat - point.lat) / rangeLat * 75 + 8;
-          const cfg = aidTypeConfig[point.aidType];
-          const sCfg = statusConfig[point.status];
-          const isSelected = (selectedPoint == null ? void 0 : selectedPoint.id) === point.id;
-          return /* @__PURE__ */ jsxRuntimeExports.jsxs(
-            motion.button,
+            )
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-1.5", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Label, { className: "font-mono text-[10px] uppercase tracking-widest text-muted-foreground", children: "Ilość" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              Input,
+              {
+                type: "number",
+                min: 1,
+                value: quantity,
+                onChange: (e) => setQuantity(e.target.value),
+                className: "font-mono text-xs bg-background border-input focus:border-accent/50 rounded-none",
+                placeholder: "np. 100",
+                "data-ocid": "situation-add-point-quantity-input"
+              }
+            )
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-1.5", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs(Label, { className: "font-mono text-[10px] uppercase tracking-widest text-muted-foreground", children: [
+              "Dane kontaktowe ",
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-accent", children: "*" })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              Input,
+              {
+                type: "text",
+                value: contactInfo,
+                onChange: (e) => setContactInfo(e.target.value),
+                className: "font-mono text-xs bg-background border-input focus:border-accent/50 rounded-none",
+                placeholder: "tel. / adres / osoba kontaktowa",
+                "data-ocid": "situation-add-point-contact-input"
+              }
+            )
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-1.5", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs(Label, { className: "font-mono text-[10px] uppercase tracking-widest text-muted-foreground", children: [
+              "Opis",
+              " ",
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-muted-foreground/50", children: "(opcjonalnie)" })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              Textarea,
+              {
+                value: description,
+                onChange: (e) => setDescription(e.target.value),
+                className: "font-mono text-xs bg-background border-input focus:border-accent/50 rounded-none resize-none",
+                placeholder: "Dodatkowe informacje...",
+                rows: 2,
+                "data-ocid": "situation-add-point-description-textarea"
+              }
+            )
+          ] }),
+          error && /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "p",
             {
-              type: "button",
-              initial: { scale: 0, opacity: 0 },
-              animate: { scale: isSelected ? 1.3 : 1, opacity: 1 },
-              exit: { scale: 0, opacity: 0 },
-              transition: { delay: idx * 0.05, type: "spring", stiffness: 300 },
-              className: `absolute flex items-center justify-center w-8 h-8 border-2 ${cfg.border} ${cfg.bg} -translate-x-1/2 -translate-y-1/2 group cursor-pointer transition-smooth hover:scale-125 focus:outline-none focus-visible:ring-1 focus-visible:ring-primary z-10 ${isSelected ? "ring-1 ring-primary z-20" : ""}`,
-              style: { left: `${xPct}%`, top: `${yPct}%` },
-              onClick: (e) => {
-                e.stopPropagation();
-                onSelectPoint(isSelected ? null : point);
-              },
-              "aria-label": `${lang === "pl" ? cfg.labelPl : cfg.labelEn} · ${point.quantity}`,
-              "data-ocid": `map-marker-${point.id}`,
-              children: [
-                cfg.icon,
-                /* @__PURE__ */ jsxRuntimeExports.jsx(
-                  "div",
-                  {
-                    className: `absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full ${sCfg.dot} border-2 border-background`
-                  }
-                ),
-                !isSelected && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "absolute bottom-full mb-1.5 left-1/2 -translate-x-1/2 bg-card border border-border px-2 py-1 font-mono text-[9px] text-foreground whitespace-nowrap opacity-0 group-hover:opacity-100 transition-smooth pointer-events-none z-30 min-w-max", children: [
-                  lang === "pl" ? cfg.labelPl : cfg.labelEn,
-                  " · ",
-                  point.quantity
-                ] })
-              ]
-            },
-            String(point.id)
-          );
-        }) })
+              className: "font-mono text-[11px] text-destructive border border-destructive/30 bg-destructive/10 px-3 py-2",
+              "data-ocid": "situation-add-point-error-state",
+              children: error
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex gap-2 pt-1", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              Button,
+              {
+                type: "submit",
+                disabled: createAidPoint.isPending,
+                className: "flex-1 font-mono text-xs uppercase tracking-widest rounded-none bg-primary hover:bg-primary/90 text-primary-foreground",
+                "data-ocid": "situation-add-point-submit-button",
+                children: createAidPoint.isPending ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { size: 12, className: "animate-spin mr-1.5" }),
+                  lang === "pl" ? "Dodawanie..." : "Adding..."
+                ] }) : lang === "pl" ? "Dodaj punkt" : "Add point"
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              Button,
+              {
+                type: "button",
+                variant: "outline",
+                onClick: onClose,
+                className: "font-mono text-xs uppercase tracking-widest rounded-none border-border text-muted-foreground hover:text-foreground",
+                "data-ocid": "situation-add-point-cancel-button",
+                children: lang === "pl" ? "Anuluj" : "Cancel"
+              }
+            )
+          ] })
+        ] })
       ]
     }
-  );
+  ) });
 }
 function PointDetailPanel({
   point,
@@ -254,6 +339,7 @@ function PointDetailPanel({
               onClick: onClose,
               className: "text-muted-foreground hover:text-foreground transition-smooth",
               "aria-label": "Close",
+              "data-ocid": "point-detail-close",
               children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 13 })
             }
           )
@@ -267,11 +353,15 @@ function PointDetailPanel({
             ] })
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-0.5", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-mono text-[9px] text-muted-foreground uppercase tracking-wider", children: lang === "pl" ? "Status" : "Status" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-mono text-[9px] text-muted-foreground uppercase tracking-wider", children: "Status" }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "font-mono text-xs flex items-center gap-1", children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: `w-1.5 h-1.5 rounded-full ${sCfg.dot}` }),
               /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-foreground", children: lang === "pl" ? sCfg.labelPl : sCfg.labelEn })
             ] })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-0.5 col-span-2", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-mono text-[9px] text-muted-foreground uppercase tracking-wider", children: lang === "pl" ? "Kontakt" : "Contact" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-mono text-[10px] text-foreground leading-snug", children: point.contactInfo || (lang === "pl" ? "Brak danych" : "No data") })
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-0.5 col-span-2", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-mono text-[9px] text-muted-foreground uppercase tracking-wider", children: lang === "pl" ? "Współrzędne" : "Coordinates" }),
@@ -298,9 +388,8 @@ function SituationMapPage() {
   } = useListAlerts();
   const {
     data: rawAidPoints,
-    isLoading: loadingAid,
-    isFetching: refreshingAid,
-    refetch: refetchAid
+    refetch: refetchAid,
+    isFetching: refreshingAid
   } = useListAidPoints();
   const [activeFilters, setActiveFilters] = reactExports.useState(
     /* @__PURE__ */ new Set()
@@ -308,6 +397,8 @@ function SituationMapPage() {
   const [selectedPoint, setSelectedPoint] = reactExports.useState(
     null
   );
+  const [pendingMapClick, setPendingMapClick] = reactExports.useState(null);
+  const [evacuationRoutes, setEvacuationRoutes] = reactExports.useState(false);
   const alerts = [...rawAlerts ?? []].sort(
     (a, b) => Number(b.timestamp - a.timestamp)
   );
@@ -345,6 +436,21 @@ function SituationMapPage() {
             ] })
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 shrink-0", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs(
+              "button",
+              {
+                type: "button",
+                onClick: () => setEvacuationRoutes((v) => !v),
+                className: `flex items-center gap-1.5 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-wider border transition-smooth ${evacuationRoutes ? "bg-accent/10 border-accent/50 text-accent" : "bg-transparent border-border text-muted-foreground hover:border-muted-foreground/40 hover:text-foreground"}`,
+                "aria-pressed": evacuationRoutes,
+                "aria-label": "Trasy ewakuacyjne",
+                "data-ocid": "situation-evac-routes-toggle",
+                children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { size: 10, strokeWidth: 1.5 }),
+                  "Trasy ewakuacyjne"
+                ]
+              }
+            ),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1", children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(Activity, { size: 11, className: "text-primary" }),
               /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-mono text-[9px] text-primary uppercase tracking-widest", children: "LIVE" })
@@ -418,75 +524,83 @@ function SituationMapPage() {
                 filteredCount,
                 " ",
                 lang === "pl" ? "punktów" : "points"
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "font-mono text-[9px] text-muted-foreground/50 flex items-center gap-1 ml-2", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(MapPin, { size: 8, className: "text-accent/50" }),
+                lang === "pl" ? "Kliknij mapę → dodaj punkt" : "Click map → add point"
               ] })
             ]
           }
         ),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-1 overflow-hidden", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-1 relative overflow-hidden", children: [
-            loadingAid ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "absolute inset-0 flex flex-col items-center justify-center gap-3 bg-muted/5", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-8 h-8 border border-primary border-t-transparent rounded-full animate-spin" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-mono text-xs text-muted-foreground uppercase tracking-widest", children: lang === "pl" ? "Ładowanie mapy..." : "Loading map..." })
-            ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx(
-              MapCanvas,
-              {
-                aidPoints,
-                alerts,
-                activeFilters,
-                selectedPoint,
-                onSelectPoint: setSelectedPoint,
-                lang
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs(
-              "div",
-              {
-                className: "absolute bottom-3 left-3 bg-card/90 border border-border p-2 space-y-1.5 backdrop-blur-sm",
-                "data-ocid": "map-legend",
-                children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-mono text-[9px] text-muted-foreground uppercase tracking-widest block mb-1", children: lang === "pl" ? "Legenda" : "Legend" }),
-                  RESOURCE_FILTERS.map((f) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1.5", children: [
-                    f.type === ResourceType.food && /* @__PURE__ */ jsxRuntimeExports.jsx(
-                      Utensils,
-                      {
-                        size: 10,
-                        strokeWidth: 1.5,
-                        className: "text-chart-3"
-                      }
-                    ),
-                    f.type === ResourceType.water && /* @__PURE__ */ jsxRuntimeExports.jsx(
-                      Droplets,
-                      {
-                        size: 10,
-                        strokeWidth: 1.5,
-                        className: "text-blue-400"
-                      }
-                    ),
-                    f.type === ResourceType.shelter && /* @__PURE__ */ jsxRuntimeExports.jsx(House, { size: 10, strokeWidth: 1.5, className: "text-primary" }),
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: `font-mono text-[9px] uppercase ${f.color}`, children: lang === "pl" ? f.labelPl : f.labelEn })
-                  ] }, f.type)),
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1.5 pt-0.5 border-t border-border mt-0.5", children: [
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-3 h-3 rounded-full border border-destructive/50 bg-destructive/10" }),
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-mono text-[9px] text-muted-foreground uppercase", children: lang === "pl" ? "Strefa zagrożenia" : "Threat zone" })
-                  ] }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-3 gap-1 pt-0.5 border-t border-border mt-0.5", children: [
-                    {
-                      dot: "bg-primary",
-                      label: lang === "pl" ? "Dost." : "Avail."
-                    },
-                    { dot: "bg-chart-3", label: lang === "pl" ? "Ogr." : "Lim." },
-                    {
-                      dot: "bg-destructive",
-                      label: lang === "pl" ? "Wycz." : "Exh."
-                    }
-                  ].map((s) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1", children: [
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: `w-1.5 h-1.5 rounded-full ${s.dot}` }),
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-mono text-[9px] text-muted-foreground", children: s.label })
-                  ] }, s.label)) })
-                ]
-              }
-            )
-          ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-1 min-h-0", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "div",
+            {
+              className: "flex-1 min-h-0",
+              style: { position: "relative", minHeight: 0, overflow: "hidden" },
+              "data-ocid": "situation-map-canvas",
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  MapView,
+                  {
+                    aidPoints,
+                    activeFilters,
+                    selectedPointId: (selectedPoint == null ? void 0 : selectedPoint.id) ?? null,
+                    onSelectPoint: setSelectedPoint,
+                    onMapClick: setPendingMapClick,
+                    evacuationRoutes,
+                    height: "100%",
+                    showClusters: true,
+                    useSeedData: true
+                  }
+                ),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                  "div",
+                  {
+                    className: "absolute bottom-3 left-3 bg-card/90 border border-border p-2 space-y-1.5 backdrop-blur-sm z-10",
+                    "data-ocid": "map-legend",
+                    children: [
+                      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-mono text-[9px] text-muted-foreground uppercase tracking-widest block mb-1", children: lang === "pl" ? "Legenda" : "Legend" }),
+                      RESOURCE_FILTERS.map((f) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1.5", children: [
+                        f.type === ResourceType.food && /* @__PURE__ */ jsxRuntimeExports.jsx(
+                          Utensils,
+                          {
+                            size: 10,
+                            strokeWidth: 1.5,
+                            className: "text-chart-3"
+                          }
+                        ),
+                        f.type === ResourceType.water && /* @__PURE__ */ jsxRuntimeExports.jsx(
+                          Droplets,
+                          {
+                            size: 10,
+                            strokeWidth: 1.5,
+                            className: "text-blue-400"
+                          }
+                        ),
+                        f.type === ResourceType.shelter && /* @__PURE__ */ jsxRuntimeExports.jsx(House, { size: 10, strokeWidth: 1.5, className: "text-primary" }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: `font-mono text-[9px] uppercase ${f.color}`, children: lang === "pl" ? f.labelPl : f.labelEn })
+                      ] }, f.type)),
+                      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-3 gap-1 pt-0.5 border-t border-border mt-0.5", children: [
+                        {
+                          dot: "bg-primary",
+                          label: lang === "pl" ? "Dost." : "Avail."
+                        },
+                        { dot: "bg-chart-3", label: lang === "pl" ? "Ogr." : "Lim." },
+                        {
+                          dot: "bg-destructive",
+                          label: lang === "pl" ? "Wycz." : "Exh."
+                        }
+                      ].map((s) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1", children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: `w-1.5 h-1.5 rounded-full ${s.dot}` }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-mono text-[9px] text-muted-foreground", children: s.label })
+                      ] }, s.label)) })
+                    ]
+                  }
+                )
+              ]
+            }
+          ),
           /* @__PURE__ */ jsxRuntimeExports.jsxs(
             "div",
             {
@@ -515,6 +629,10 @@ function SituationMapPage() {
                     "empty"
                   ) })
                 ] }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "border-b border-border px-3 py-2 bg-accent/5", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "font-mono text-[9px] text-accent/80 flex items-center gap-1.5", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(MapPin, { size: 9, className: "text-accent" }),
+                  lang === "pl" ? "Kliknij na mapie aby dodać nowy punkt pomocy" : "Click on map to add a new aid point"
+                ] }) }),
                 /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between px-3 py-2 border-b border-border shrink-0", children: [
                   /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-mono text-[10px] font-bold uppercase tracking-widest text-foreground", children: lang === "pl" ? "Aktywne Alerty" : "Active Alerts" }),
                   !loadingAlerts && /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -581,7 +699,15 @@ function SituationMapPage() {
               ]
             }
           )
-        ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          AddAidPointModal,
+          {
+            lngLat: pendingMapClick,
+            onClose: () => setPendingMapClick(null),
+            lang
+          }
+        )
       ]
     }
   );

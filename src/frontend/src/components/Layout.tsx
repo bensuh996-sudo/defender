@@ -1,3 +1,4 @@
+// Defender Platform — Version 12 Layout — Build 2026-04-22
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -14,6 +15,7 @@ import {
   Package,
   Radio,
   Shield,
+  ShieldAlert,
   User,
   X,
 } from "lucide-react";
@@ -120,6 +122,7 @@ export function Layout({ children }: { children: ReactNode }) {
       icon: MapIcon,
       label: language === "pl" ? "Mapa Sytuacyjna" : "Situation Map",
     },
+    { to: "/civil-defence", icon: ShieldAlert, label: t("nav_civil_defence") },
     { to: "/profile", icon: User, label: t("nav_profile") },
   ];
 
@@ -239,7 +242,9 @@ export function Layout({ children }: { children: ReactNode }) {
         )}
 
         {/* Main content */}
-        <main className="flex-1 overflow-auto bg-background">{children}</main>
+        <main className="flex-1 overflow-hidden bg-background flex flex-col">
+          {children}
+        </main>
       </div>
 
       {/* Mobile bottom tab bar */}

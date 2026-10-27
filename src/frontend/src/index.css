@@ -1,3 +1,4 @@
+/* Defender Platform — Version 12 — Build 2026-04-22 */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -94,5 +95,29 @@
 
   .alert-pulse {
     animation: pulse-critical 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .map-container {
+    @apply w-full h-full rounded-lg border-tactical bg-background;
+  }
+
+  .map-popup {
+    @apply elevated-card rounded-lg p-3 shadow-lg max-w-xs;
+  }
+
+  .marker-aid {
+    filter: hue-rotate(120deg);
+  }
+
+  .marker-demand {
+    filter: none;
+  }
+
+  .cluster-marker {
+    @apply bg-accent text-accent-foreground font-mono text-sm font-bold rounded-full flex items-center justify-center border-2 border-accent cursor-pointer;
+  }
+
+  .geolocation-btn {
+    @apply absolute bottom-4 right-4 p-2 bg-card border-tactical rounded-lg text-accent hover:bg-muted transition-smooth z-10;
   }
 }

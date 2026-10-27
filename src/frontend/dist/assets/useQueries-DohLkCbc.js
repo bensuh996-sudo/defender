@@ -7,7 +7,7 @@ var __privateAdd = (obj, member, value) => member.has(obj) ? __typeError("Cannot
 var __privateSet = (obj, member, value, setter) => (__accessCheck(obj, member, "write to private field"), setter ? setter.call(obj, value) : member.set(obj, value), value);
 var __privateMethod = (obj, member, method) => (__accessCheck(obj, member, "access private method"), method);
 var _client, _currentQuery, _currentQueryInitialState, _currentResult, _currentResultState, _currentResultOptions, _currentThenable, _selectError, _selectFn, _selectResult, _lastQueryWithDefinedData, _staleTimeoutId, _refetchIntervalId, _currentRefetchInterval, _trackedProps, _QueryObserver_instances, executeFetch_fn, updateStaleTimeout_fn, computeRefetchInterval_fn, updateRefetchInterval_fn, updateTimers_fn, clearStaleTimeout_fn, clearRefetchInterval_fn, updateQuery_fn, notify_fn, _a, _client2, _currentResult2, _currentMutation, _mutateOptions, _MutationObserver_instances, updateResult_fn, notify_fn2, _b;
-import { z as ProtocolError, A as TimeoutWaitingForResponseErrorCode, C as utf8ToBytes, E as ExternalError, D as MissingRootKeyErrorCode, G as Certificate, H as lookupResultToBuffer, I as RequestStatusResponseStatus, J as UnknownError, K as RequestStatusDoneNoReplyErrorCode, N as RejectError, O as CertifiedRejectErrorCode, Q as UNREACHABLE_ERROR, V as InputError, W as InvalidReadStateRequestErrorCode, Y as ReadRequestType, g as Principal, Z as IDL, _ as MissingCanisterIdErrorCode, $ as HttpAgent, a0 as encode, a1 as QueryResponseStatus, a2 as UncertifiedRejectErrorCode, a3 as isV3ResponseBody, a4 as isV2ResponseBody, a5 as UncertifiedRejectUpdateErrorCode, a6 as UnexpectedErrorCode, a7 as decode, a8 as Subscribable, a9 as pendingThenable, aa as resolveEnabled, ab as shallowEqualObjects, ac as resolveStaleTime, ad as noop, ae as environmentManager, af as isValidTimeout, ag as timeUntilStale, ah as timeoutManager, ai as focusManager, aj as fetchState, ak as replaceData, al as notifyManager, am as hashKey, an as getDefaultState, r as reactExports, ao as shouldThrowError, f as useQueryClient, ap as useInternetIdentity, aq as createActorWithConfig, ar as Record, as as Variant, at as Service, au as Func, av as Nat, aw as Vec, ax as Opt, ay as Principal$1, az as Text, aA as Float64, aB as Int, aC as Null, aD as Bool } from "./index-B7BsGDo3.js";
+import { C as ProtocolError, D as TimeoutWaitingForResponseErrorCode, E as utf8ToBytes, G as ExternalError, H as MissingRootKeyErrorCode, I as Certificate, J as lookupResultToBuffer, K as RequestStatusResponseStatus, N as UnknownError, O as RequestStatusDoneNoReplyErrorCode, Q as RejectError, V as CertifiedRejectErrorCode, W as UNREACHABLE_ERROR, Y as InputError, Z as InvalidReadStateRequestErrorCode, $ as ReadRequestType, t as Principal, a0 as IDL, a1 as MissingCanisterIdErrorCode, a2 as HttpAgent, a3 as encode, a4 as QueryResponseStatus, a5 as UncertifiedRejectErrorCode, a6 as isV3ResponseBody, a7 as isV2ResponseBody, a8 as UncertifiedRejectUpdateErrorCode, a9 as UnexpectedErrorCode, aa as decode, ab as Subscribable, ac as pendingThenable, ad as resolveEnabled, ae as shallowEqualObjects, af as resolveStaleTime, ag as noop, ah as environmentManager, ai as isValidTimeout, aj as timeUntilStale, ak as timeoutManager, al as focusManager, am as fetchState, an as replaceData, ao as notifyManager, ap as hashKey, aq as getDefaultState, r as reactExports, ar as shouldThrowError, s as useQueryClient, as as useInternetIdentity, at as createActorWithConfig, j as jsxRuntimeExports, au as React, av as composeRefs, z as reactDomExports, f as useComposedRefs, e as cn, aw as Record, ax as Variant, ay as Opt, az as Vec, aA as Service, aB as Func, aC as Nat, aD as Principal$1, aE as Text, aF as Float64, aG as Int, aH as Null, aI as Bool } from "./index-CoX6Df7O.js";
 const FIVE_MINUTES_IN_MSEC = 5 * 60 * 1e3;
 function defaultStrategy() {
   return chain(conditionalDelay(once(), 1e3), backoff(1e3, 1.2), timeout(FIVE_MINUTES_IN_MSEC));
@@ -1240,8 +1240,432 @@ function useActor(createActor2) {
     isFetching: actorQuery.isFetching
   };
 }
-const AidPointId = Nat;
+function composeEventHandlers(originalEventHandler, ourEventHandler, { checkForDefaultPrevented = true } = {}) {
+  return function handleEvent(event) {
+    originalEventHandler == null ? void 0 : originalEventHandler(event);
+    if (checkForDefaultPrevented === false || !event.defaultPrevented) {
+      return ourEventHandler == null ? void 0 : ourEventHandler(event);
+    }
+  };
+}
+function createContext2(rootComponentName, defaultContext) {
+  const Context = reactExports.createContext(defaultContext);
+  const Provider = (props) => {
+    const { children, ...context } = props;
+    const value = reactExports.useMemo(() => context, Object.values(context));
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(Context.Provider, { value, children });
+  };
+  Provider.displayName = rootComponentName + "Provider";
+  function useContext2(consumerName) {
+    const context = reactExports.useContext(Context);
+    if (context) return context;
+    if (defaultContext !== void 0) return defaultContext;
+    throw new Error(`\`${consumerName}\` must be used within \`${rootComponentName}\``);
+  }
+  return [Provider, useContext2];
+}
+function createContextScope(scopeName, createContextScopeDeps = []) {
+  let defaultContexts = [];
+  function createContext3(rootComponentName, defaultContext) {
+    const BaseContext = reactExports.createContext(defaultContext);
+    const index = defaultContexts.length;
+    defaultContexts = [...defaultContexts, defaultContext];
+    const Provider = (props) => {
+      var _a2;
+      const { scope, children, ...context } = props;
+      const Context = ((_a2 = scope == null ? void 0 : scope[scopeName]) == null ? void 0 : _a2[index]) || BaseContext;
+      const value = reactExports.useMemo(() => context, Object.values(context));
+      return /* @__PURE__ */ jsxRuntimeExports.jsx(Context.Provider, { value, children });
+    };
+    Provider.displayName = rootComponentName + "Provider";
+    function useContext2(consumerName, scope) {
+      var _a2;
+      const Context = ((_a2 = scope == null ? void 0 : scope[scopeName]) == null ? void 0 : _a2[index]) || BaseContext;
+      const context = reactExports.useContext(Context);
+      if (context) return context;
+      if (defaultContext !== void 0) return defaultContext;
+      throw new Error(`\`${consumerName}\` must be used within \`${rootComponentName}\``);
+    }
+    return [Provider, useContext2];
+  }
+  const createScope = () => {
+    const scopeContexts = defaultContexts.map((defaultContext) => {
+      return reactExports.createContext(defaultContext);
+    });
+    return function useScope(scope) {
+      const contexts = (scope == null ? void 0 : scope[scopeName]) || scopeContexts;
+      return reactExports.useMemo(
+        () => ({ [`__scope${scopeName}`]: { ...scope, [scopeName]: contexts } }),
+        [scope, contexts]
+      );
+    };
+  };
+  createScope.scopeName = scopeName;
+  return [createContext3, composeContextScopes(createScope, ...createContextScopeDeps)];
+}
+function composeContextScopes(...scopes) {
+  const baseScope = scopes[0];
+  if (scopes.length === 1) return baseScope;
+  const createScope = () => {
+    const scopeHooks = scopes.map((createScope2) => ({
+      useScope: createScope2(),
+      scopeName: createScope2.scopeName
+    }));
+    return function useComposedScopes(overrideScopes) {
+      const nextScopes = scopeHooks.reduce((nextScopes2, { useScope, scopeName }) => {
+        const scopeProps = useScope(overrideScopes);
+        const currentScope = scopeProps[`__scope${scopeName}`];
+        return { ...nextScopes2, ...currentScope };
+      }, {});
+      return reactExports.useMemo(() => ({ [`__scope${baseScope.scopeName}`]: nextScopes }), [nextScopes]);
+    };
+  };
+  createScope.scopeName = baseScope.scopeName;
+  return createScope;
+}
+var useLayoutEffect2 = (globalThis == null ? void 0 : globalThis.document) ? reactExports.useLayoutEffect : () => {
+};
+var useReactId = React[" useId ".trim().toString()] || (() => void 0);
+var count = 0;
+function useId(deterministicId) {
+  const [id, setId] = reactExports.useState(useReactId());
+  useLayoutEffect2(() => {
+    setId((reactId) => reactId ?? String(count++));
+  }, [deterministicId]);
+  return deterministicId || (id ? `radix-${id}` : "");
+}
+var useInsertionEffect = React[" useInsertionEffect ".trim().toString()] || useLayoutEffect2;
+function useControllableState({
+  prop,
+  defaultProp,
+  onChange = () => {
+  },
+  caller
+}) {
+  const [uncontrolledProp, setUncontrolledProp, onChangeRef] = useUncontrolledState({
+    defaultProp,
+    onChange
+  });
+  const isControlled = prop !== void 0;
+  const value = isControlled ? prop : uncontrolledProp;
+  {
+    const isControlledRef = reactExports.useRef(prop !== void 0);
+    reactExports.useEffect(() => {
+      const wasControlled = isControlledRef.current;
+      if (wasControlled !== isControlled) {
+        const from = wasControlled ? "controlled" : "uncontrolled";
+        const to = isControlled ? "controlled" : "uncontrolled";
+        console.warn(
+          `${caller} is changing from ${from} to ${to}. Components should not switch from controlled to uncontrolled (or vice versa). Decide between using a controlled or uncontrolled value for the lifetime of the component.`
+        );
+      }
+      isControlledRef.current = isControlled;
+    }, [isControlled, caller]);
+  }
+  const setValue = reactExports.useCallback(
+    (nextValue) => {
+      var _a2;
+      if (isControlled) {
+        const value2 = isFunction(nextValue) ? nextValue(prop) : nextValue;
+        if (value2 !== prop) {
+          (_a2 = onChangeRef.current) == null ? void 0 : _a2.call(onChangeRef, value2);
+        }
+      } else {
+        setUncontrolledProp(nextValue);
+      }
+    },
+    [isControlled, prop, setUncontrolledProp, onChangeRef]
+  );
+  return [value, setValue];
+}
+function useUncontrolledState({
+  defaultProp,
+  onChange
+}) {
+  const [value, setValue] = reactExports.useState(defaultProp);
+  const prevValueRef = reactExports.useRef(value);
+  const onChangeRef = reactExports.useRef(onChange);
+  useInsertionEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+  reactExports.useEffect(() => {
+    var _a2;
+    if (prevValueRef.current !== value) {
+      (_a2 = onChangeRef.current) == null ? void 0 : _a2.call(onChangeRef, value);
+      prevValueRef.current = value;
+    }
+  }, [value, prevValueRef]);
+  return [value, setValue, onChangeRef];
+}
+function isFunction(value) {
+  return typeof value === "function";
+}
+// @__NO_SIDE_EFFECTS__
+function createSlot(ownerName) {
+  const SlotClone = /* @__PURE__ */ createSlotClone(ownerName);
+  const Slot2 = reactExports.forwardRef((props, forwardedRef) => {
+    const { children, ...slotProps } = props;
+    const childrenArray = reactExports.Children.toArray(children);
+    const slottable = childrenArray.find(isSlottable);
+    if (slottable) {
+      const newElement = slottable.props.children;
+      const newChildren = childrenArray.map((child) => {
+        if (child === slottable) {
+          if (reactExports.Children.count(newElement) > 1) return reactExports.Children.only(null);
+          return reactExports.isValidElement(newElement) ? newElement.props.children : null;
+        } else {
+          return child;
+        }
+      });
+      return /* @__PURE__ */ jsxRuntimeExports.jsx(SlotClone, { ...slotProps, ref: forwardedRef, children: reactExports.isValidElement(newElement) ? reactExports.cloneElement(newElement, void 0, newChildren) : null });
+    }
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(SlotClone, { ...slotProps, ref: forwardedRef, children });
+  });
+  Slot2.displayName = `${ownerName}.Slot`;
+  return Slot2;
+}
+// @__NO_SIDE_EFFECTS__
+function createSlotClone(ownerName) {
+  const SlotClone = reactExports.forwardRef((props, forwardedRef) => {
+    const { children, ...slotProps } = props;
+    if (reactExports.isValidElement(children)) {
+      const childrenRef = getElementRef$1(children);
+      const props2 = mergeProps(slotProps, children.props);
+      if (children.type !== reactExports.Fragment) {
+        props2.ref = forwardedRef ? composeRefs(forwardedRef, childrenRef) : childrenRef;
+      }
+      return reactExports.cloneElement(children, props2);
+    }
+    return reactExports.Children.count(children) > 1 ? reactExports.Children.only(null) : null;
+  });
+  SlotClone.displayName = `${ownerName}.SlotClone`;
+  return SlotClone;
+}
+var SLOTTABLE_IDENTIFIER = Symbol("radix.slottable");
+function isSlottable(child) {
+  return reactExports.isValidElement(child) && typeof child.type === "function" && "__radixId" in child.type && child.type.__radixId === SLOTTABLE_IDENTIFIER;
+}
+function mergeProps(slotProps, childProps) {
+  const overrideProps = { ...childProps };
+  for (const propName in childProps) {
+    const slotPropValue = slotProps[propName];
+    const childPropValue = childProps[propName];
+    const isHandler = /^on[A-Z]/.test(propName);
+    if (isHandler) {
+      if (slotPropValue && childPropValue) {
+        overrideProps[propName] = (...args) => {
+          const result = childPropValue(...args);
+          slotPropValue(...args);
+          return result;
+        };
+      } else if (slotPropValue) {
+        overrideProps[propName] = slotPropValue;
+      }
+    } else if (propName === "style") {
+      overrideProps[propName] = { ...slotPropValue, ...childPropValue };
+    } else if (propName === "className") {
+      overrideProps[propName] = [slotPropValue, childPropValue].filter(Boolean).join(" ");
+    }
+  }
+  return { ...slotProps, ...overrideProps };
+}
+function getElementRef$1(element) {
+  var _a2, _b2;
+  let getter = (_a2 = Object.getOwnPropertyDescriptor(element.props, "ref")) == null ? void 0 : _a2.get;
+  let mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
+  if (mayWarn) {
+    return element.ref;
+  }
+  getter = (_b2 = Object.getOwnPropertyDescriptor(element, "ref")) == null ? void 0 : _b2.get;
+  mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
+  if (mayWarn) {
+    return element.props.ref;
+  }
+  return element.props.ref || element.ref;
+}
+var NODES = [
+  "a",
+  "button",
+  "div",
+  "form",
+  "h2",
+  "h3",
+  "img",
+  "input",
+  "label",
+  "li",
+  "nav",
+  "ol",
+  "p",
+  "select",
+  "span",
+  "svg",
+  "ul"
+];
+var Primitive = NODES.reduce((primitive, node) => {
+  const Slot = /* @__PURE__ */ createSlot(`Primitive.${node}`);
+  const Node = reactExports.forwardRef((props, forwardedRef) => {
+    const { asChild, ...primitiveProps } = props;
+    const Comp = asChild ? Slot : node;
+    if (typeof window !== "undefined") {
+      window[Symbol.for("radix-ui")] = true;
+    }
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(Comp, { ...primitiveProps, ref: forwardedRef });
+  });
+  Node.displayName = `Primitive.${node}`;
+  return { ...primitive, [node]: Node };
+}, {});
+function dispatchDiscreteCustomEvent(target, event) {
+  if (target) reactDomExports.flushSync(() => target.dispatchEvent(event));
+}
+function useCallbackRef(callback) {
+  const callbackRef = reactExports.useRef(callback);
+  reactExports.useEffect(() => {
+    callbackRef.current = callback;
+  });
+  return reactExports.useMemo(() => (...args) => {
+    var _a2;
+    return (_a2 = callbackRef.current) == null ? void 0 : _a2.call(callbackRef, ...args);
+  }, []);
+}
+function useStateMachine(initialState, machine) {
+  return reactExports.useReducer((state, event) => {
+    const nextState = machine[state][event];
+    return nextState ?? state;
+  }, initialState);
+}
+var Presence = (props) => {
+  const { present, children } = props;
+  const presence = usePresence(present);
+  const child = typeof children === "function" ? children({ present: presence.isPresent }) : reactExports.Children.only(children);
+  const ref = useComposedRefs(presence.ref, getElementRef(child));
+  const forceMount = typeof children === "function";
+  return forceMount || presence.isPresent ? reactExports.cloneElement(child, { ref }) : null;
+};
+Presence.displayName = "Presence";
+function usePresence(present) {
+  const [node, setNode] = reactExports.useState();
+  const stylesRef = reactExports.useRef(null);
+  const prevPresentRef = reactExports.useRef(present);
+  const prevAnimationNameRef = reactExports.useRef("none");
+  const initialState = present ? "mounted" : "unmounted";
+  const [state, send] = useStateMachine(initialState, {
+    mounted: {
+      UNMOUNT: "unmounted",
+      ANIMATION_OUT: "unmountSuspended"
+    },
+    unmountSuspended: {
+      MOUNT: "mounted",
+      ANIMATION_END: "unmounted"
+    },
+    unmounted: {
+      MOUNT: "mounted"
+    }
+  });
+  reactExports.useEffect(() => {
+    const currentAnimationName = getAnimationName(stylesRef.current);
+    prevAnimationNameRef.current = state === "mounted" ? currentAnimationName : "none";
+  }, [state]);
+  useLayoutEffect2(() => {
+    const styles = stylesRef.current;
+    const wasPresent = prevPresentRef.current;
+    const hasPresentChanged = wasPresent !== present;
+    if (hasPresentChanged) {
+      const prevAnimationName = prevAnimationNameRef.current;
+      const currentAnimationName = getAnimationName(styles);
+      if (present) {
+        send("MOUNT");
+      } else if (currentAnimationName === "none" || (styles == null ? void 0 : styles.display) === "none") {
+        send("UNMOUNT");
+      } else {
+        const isAnimating = prevAnimationName !== currentAnimationName;
+        if (wasPresent && isAnimating) {
+          send("ANIMATION_OUT");
+        } else {
+          send("UNMOUNT");
+        }
+      }
+      prevPresentRef.current = present;
+    }
+  }, [present, send]);
+  useLayoutEffect2(() => {
+    if (node) {
+      let timeoutId;
+      const ownerWindow = node.ownerDocument.defaultView ?? window;
+      const handleAnimationEnd = (event) => {
+        const currentAnimationName = getAnimationName(stylesRef.current);
+        const isCurrentAnimation = currentAnimationName.includes(CSS.escape(event.animationName));
+        if (event.target === node && isCurrentAnimation) {
+          send("ANIMATION_END");
+          if (!prevPresentRef.current) {
+            const currentFillMode = node.style.animationFillMode;
+            node.style.animationFillMode = "forwards";
+            timeoutId = ownerWindow.setTimeout(() => {
+              if (node.style.animationFillMode === "forwards") {
+                node.style.animationFillMode = currentFillMode;
+              }
+            });
+          }
+        }
+      };
+      const handleAnimationStart = (event) => {
+        if (event.target === node) {
+          prevAnimationNameRef.current = getAnimationName(stylesRef.current);
+        }
+      };
+      node.addEventListener("animationstart", handleAnimationStart);
+      node.addEventListener("animationcancel", handleAnimationEnd);
+      node.addEventListener("animationend", handleAnimationEnd);
+      return () => {
+        ownerWindow.clearTimeout(timeoutId);
+        node.removeEventListener("animationstart", handleAnimationStart);
+        node.removeEventListener("animationcancel", handleAnimationEnd);
+        node.removeEventListener("animationend", handleAnimationEnd);
+      };
+    } else {
+      send("ANIMATION_END");
+    }
+  }, [node, send]);
+  return {
+    isPresent: ["mounted", "unmountSuspended"].includes(state),
+    ref: reactExports.useCallback((node2) => {
+      stylesRef.current = node2 ? getComputedStyle(node2) : null;
+      setNode(node2);
+    }, [])
+  };
+}
+function getAnimationName(styles) {
+  return (styles == null ? void 0 : styles.animationName) || "none";
+}
+function getElementRef(element) {
+  var _a2, _b2;
+  let getter = (_a2 = Object.getOwnPropertyDescriptor(element.props, "ref")) == null ? void 0 : _a2.get;
+  let mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
+  if (mayWarn) {
+    return element.ref;
+  }
+  getter = (_b2 = Object.getOwnPropertyDescriptor(element, "ref")) == null ? void 0 : _b2.get;
+  mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
+  if (mayWarn) {
+    return element.props.ref;
+  }
+  return element.props.ref || element.ref;
+}
+function Textarea({ className, ...props }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(
+    "textarea",
+    {
+      "data-slot": "textarea",
+      className: cn(
+        "border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:bg-input/30 flex field-sizing-content min-h-16 w-full rounded-md border bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
+        className
+      ),
+      ...props
+    }
+  );
+}
 const UserId = Principal$1;
+const AidPointId = Nat;
 const Timestamp = Int;
 const AidPointPublic = Record({
   "id": AidPointId,
@@ -1351,6 +1775,37 @@ const ResourcePublic = Record({
   "posterPrincipal": UserId,
   "location": Text
 });
+const FlagSeverity = Variant({
+  "low": Null,
+  "high": Null,
+  "medium": Null
+});
+const AnomalyPattern$1 = Variant({
+  "coordinatedAttack": Null,
+  "simultaneousActivation": Null,
+  "massSubmission": Null,
+  "identicalContent": Null
+});
+const AnomalySeverity$1 = Variant({
+  "low": Null,
+  "high": Null,
+  "critical": Null,
+  "medium": Null
+});
+const AnomalyReportPublic = Record({
+  "id": Nat,
+  "status": Variant({
+    "resolved": Null,
+    "investigating": Null,
+    "open": Null
+  }),
+  "affectedPrincipals": Vec(UserId),
+  "patternType": AnomalyPattern$1,
+  "detectedAt": Timestamp,
+  "resolution": Opt(Text),
+  "details": Text,
+  "severity": AnomalySeverity$1
+});
 const DirectMessageId = Nat;
 const DirectMessagePublic = Record({
   "id": DirectMessageId,
@@ -1359,6 +1814,33 @@ const DirectMessagePublic = Record({
   "isRead": Bool,
   "sender": UserId,
   "timestamp": Timestamp
+});
+const ReputationTier = Variant({
+  "verified": Null,
+  "bronze": Null,
+  "gold": Null,
+  "silver": Null
+});
+const EndorsementPublic = Record({
+  "id": Nat,
+  "endorserTier": ReputationTier,
+  "timestamp": Timestamp,
+  "endorseeId": UserId,
+  "endorserId": UserId
+});
+const FlagStatus = Variant({
+  "pending": Null,
+  "overturned": Null,
+  "confirmed": Null
+});
+const UserFlagPublic = Record({
+  "id": Nat,
+  "status": FlagStatus,
+  "reporterId": UserId,
+  "timestamp": Timestamp,
+  "severity": FlagSeverity,
+  "targetId": UserId,
+  "reason": Text
 });
 const MessageId = Nat;
 const MessagePublic = Record({
@@ -1369,18 +1851,20 @@ const MessagePublic = Record({
   "timestamp": Timestamp,
   "senderId": UserId
 });
-const ReputationTier$1 = Variant({
-  "bronze": Null,
-  "gold": Null,
-  "silver": Null
-});
 const UserProfilePublic = Record({
   "principal": UserId,
-  "reputationScore": Nat,
+  "reputationScore": Int,
   "username": Text,
   "createdAt": Timestamp,
-  "tier": ReputationTier$1,
+  "tier": ReputationTier,
   "contributionCount": Nat
+});
+const ReputationEntry = Record({
+  "id": Nat,
+  "timestamp": Timestamp,
+  "actorPrincipal": Opt(UserId),
+  "amount": Int,
+  "reason": Text
 });
 const ResponseId = Nat;
 const ResponseType = Variant({
@@ -1404,7 +1888,33 @@ const ThreadSummary = Record({
   "unreadCount": Nat,
   "lastTimestamp": Timestamp
 });
+const VerifiedApplicationPublic = Record({
+  "id": Nat,
+  "status": Variant({
+    "pending": Null,
+    "approved": Null,
+    "rejected": Null
+  }),
+  "appliedAt": Timestamp,
+  "applicantId": UserId,
+  "rejectionReason": Opt(Text),
+  "reviewedAt": Opt(Timestamp),
+  "endorsementsCount": Nat
+});
+const PublicUserProfile = Record({
+  "principal": UserId,
+  "reputationScore": Int,
+  "username": Text,
+  "flagsReceived": Nat,
+  "tier": ReputationTier,
+  "contributionCount": Nat,
+  "isVerified": Bool,
+  "isNewAccount": Bool,
+  "accountAgeInDays": Nat
+});
 Service({
+  "analyzeActivityPatterns": Func([], [Text], []),
+  "approveVerified": Func([UserId], [Text], []),
   "createAidPoint": Func(
     [
       Variant({
@@ -1436,24 +1946,52 @@ Service({
     [ResourcePublic],
     []
   ),
+  "endorseUser": Func([UserId, Text], [Text], []),
+  "flagUser": Func([UserId, Text, FlagSeverity], [Nat], []),
   "getAlert": Func([AlertId], [Opt(AlertPublic)], ["query"]),
+  "getAnomalyReports": Func([], [Vec(AnomalyReportPublic)], ["query"]),
   "getDirectThreadMessages": Func(
     [UserId],
     [Vec(DirectMessagePublic)],
     ["query"]
   ),
+  "getEndorsementRequests": Func(
+    [],
+    [Vec(EndorsementPublic)],
+    ["query"]
+  ),
+  "getFlagsAgainst": Func([UserId], [Vec(UserFlagPublic)], ["query"]),
   "getMessages": Func(
     [ChannelId, Nat, Nat],
     [Vec(MessagePublic)],
     ["query"]
   ),
+  "getMyEndorsements": Func([], [Vec(EndorsementPublic)], ["query"]),
+  "getMyEndorsementsGiven": Func(
+    [],
+    [Vec(EndorsementPublic)],
+    ["query"]
+  ),
+  "getMyFlags": Func([], [Vec(UserFlagPublic)], ["query"]),
+  "getMyFlagsGiven": Func([], [Vec(UserFlagPublic)], ["query"]),
   "getMyProfile": Func([], [Opt(UserProfilePublic)], ["query"]),
+  "getMyReputationLog": Func([], [Vec(ReputationEntry)], ["query"]),
   "getMyResourceNotifications": Func(
     [],
     [Vec(ResourceResponsePublic)],
     ["query"]
   ),
   "getMyThreads": Func([], [Vec(ThreadSummary)], ["query"]),
+  "getPendingVerifiedApplications": Func(
+    [],
+    [Vec(VerifiedApplicationPublic)],
+    ["query"]
+  ),
+  "getPublicProfile": Func(
+    [UserId],
+    [Opt(PublicUserProfile)],
+    ["query"]
+  ),
   "getUnreadDirectMessageCount": Func([], [Nat], ["query"]),
   "getUnreadNotificationCount": Func([], [Nat], ["query"]),
   "getUserProfile": Func(
@@ -1461,6 +1999,7 @@ Service({
     [Opt(UserProfilePublic)],
     ["query"]
   ),
+  "isNewAccount": Func([], [Bool], ["query"]),
   "listAidPoints": Func([], [Vec(AidPointPublic)], ["query"]),
   "listAlerts": Func([], [Vec(AlertPublic)], ["query"]),
   "listChannels": Func([], [Vec(Channel)], ["query"]),
@@ -1479,7 +2018,11 @@ Service({
   "markNotificationRead": Func([ResponseId], [], []),
   "moderateMessage": Func([MessageId], [], []),
   "registerOrUpdateProfile": Func([Text], [UserProfilePublic], []),
+  "rejectVerified": Func([UserId, Text], [Text], []),
+  "requestVerified": Func([], [Text], []),
   "resolveAlert": Func([AlertId], [], []),
+  "resolveAnomalyReport": Func([Nat, Text], [Text], []),
+  "resolveFlag": Func([Nat, Bool], [], []),
   "respondToResource": Func(
     [ResourceId, ResponseType, Text],
     [ResourceResponsePublic],
@@ -1504,8 +2047,8 @@ Service({
   "voteInfoPost": Func([InfoPostId, Bool], [], [])
 });
 const idlFactory = ({ IDL: IDL2 }) => {
-  const AidPointId2 = IDL2.Nat;
   const UserId2 = IDL2.Principal;
+  const AidPointId2 = IDL2.Nat;
   const Timestamp2 = IDL2.Int;
   const AidPointPublic2 = IDL2.Record({
     "id": AidPointId2,
@@ -1612,6 +2155,37 @@ const idlFactory = ({ IDL: IDL2 }) => {
     "posterPrincipal": UserId2,
     "location": IDL2.Text
   });
+  const FlagSeverity2 = IDL2.Variant({
+    "low": IDL2.Null,
+    "high": IDL2.Null,
+    "medium": IDL2.Null
+  });
+  const AnomalyPattern2 = IDL2.Variant({
+    "coordinatedAttack": IDL2.Null,
+    "simultaneousActivation": IDL2.Null,
+    "massSubmission": IDL2.Null,
+    "identicalContent": IDL2.Null
+  });
+  const AnomalySeverity2 = IDL2.Variant({
+    "low": IDL2.Null,
+    "high": IDL2.Null,
+    "critical": IDL2.Null,
+    "medium": IDL2.Null
+  });
+  const AnomalyReportPublic2 = IDL2.Record({
+    "id": IDL2.Nat,
+    "status": IDL2.Variant({
+      "resolved": IDL2.Null,
+      "investigating": IDL2.Null,
+      "open": IDL2.Null
+    }),
+    "affectedPrincipals": IDL2.Vec(UserId2),
+    "patternType": AnomalyPattern2,
+    "detectedAt": Timestamp2,
+    "resolution": IDL2.Opt(IDL2.Text),
+    "details": IDL2.Text,
+    "severity": AnomalySeverity2
+  });
   const DirectMessageId2 = IDL2.Nat;
   const DirectMessagePublic2 = IDL2.Record({
     "id": DirectMessageId2,
@@ -1620,6 +2194,33 @@ const idlFactory = ({ IDL: IDL2 }) => {
     "isRead": IDL2.Bool,
     "sender": UserId2,
     "timestamp": Timestamp2
+  });
+  const ReputationTier2 = IDL2.Variant({
+    "verified": IDL2.Null,
+    "bronze": IDL2.Null,
+    "gold": IDL2.Null,
+    "silver": IDL2.Null
+  });
+  const EndorsementPublic2 = IDL2.Record({
+    "id": IDL2.Nat,
+    "endorserTier": ReputationTier2,
+    "timestamp": Timestamp2,
+    "endorseeId": UserId2,
+    "endorserId": UserId2
+  });
+  const FlagStatus2 = IDL2.Variant({
+    "pending": IDL2.Null,
+    "overturned": IDL2.Null,
+    "confirmed": IDL2.Null
+  });
+  const UserFlagPublic2 = IDL2.Record({
+    "id": IDL2.Nat,
+    "status": FlagStatus2,
+    "reporterId": UserId2,
+    "timestamp": Timestamp2,
+    "severity": FlagSeverity2,
+    "targetId": UserId2,
+    "reason": IDL2.Text
   });
   const MessageId2 = IDL2.Nat;
   const MessagePublic2 = IDL2.Record({
@@ -1630,18 +2231,20 @@ const idlFactory = ({ IDL: IDL2 }) => {
     "timestamp": Timestamp2,
     "senderId": UserId2
   });
-  const ReputationTier2 = IDL2.Variant({
-    "bronze": IDL2.Null,
-    "gold": IDL2.Null,
-    "silver": IDL2.Null
-  });
   const UserProfilePublic2 = IDL2.Record({
     "principal": UserId2,
-    "reputationScore": IDL2.Nat,
+    "reputationScore": IDL2.Int,
     "username": IDL2.Text,
     "createdAt": Timestamp2,
     "tier": ReputationTier2,
     "contributionCount": IDL2.Nat
+  });
+  const ReputationEntry2 = IDL2.Record({
+    "id": IDL2.Nat,
+    "timestamp": Timestamp2,
+    "actorPrincipal": IDL2.Opt(UserId2),
+    "amount": IDL2.Int,
+    "reason": IDL2.Text
   });
   const ResponseId2 = IDL2.Nat;
   const ResponseType2 = IDL2.Variant({
@@ -1665,7 +2268,33 @@ const idlFactory = ({ IDL: IDL2 }) => {
     "unreadCount": IDL2.Nat,
     "lastTimestamp": Timestamp2
   });
+  const VerifiedApplicationPublic2 = IDL2.Record({
+    "id": IDL2.Nat,
+    "status": IDL2.Variant({
+      "pending": IDL2.Null,
+      "approved": IDL2.Null,
+      "rejected": IDL2.Null
+    }),
+    "appliedAt": Timestamp2,
+    "applicantId": UserId2,
+    "rejectionReason": IDL2.Opt(IDL2.Text),
+    "reviewedAt": IDL2.Opt(Timestamp2),
+    "endorsementsCount": IDL2.Nat
+  });
+  const PublicUserProfile2 = IDL2.Record({
+    "principal": UserId2,
+    "reputationScore": IDL2.Int,
+    "username": IDL2.Text,
+    "flagsReceived": IDL2.Nat,
+    "tier": ReputationTier2,
+    "contributionCount": IDL2.Nat,
+    "isVerified": IDL2.Bool,
+    "isNewAccount": IDL2.Bool,
+    "accountAgeInDays": IDL2.Nat
+  });
   return IDL2.Service({
+    "analyzeActivityPatterns": IDL2.Func([], [IDL2.Text], []),
+    "approveVerified": IDL2.Func([UserId2], [IDL2.Text], []),
     "createAidPoint": IDL2.Func(
       [
         IDL2.Variant({
@@ -1701,10 +2330,27 @@ const idlFactory = ({ IDL: IDL2 }) => {
       [ResourcePublic2],
       []
     ),
+    "endorseUser": IDL2.Func([UserId2, IDL2.Text], [IDL2.Text], []),
+    "flagUser": IDL2.Func([UserId2, IDL2.Text, FlagSeverity2], [IDL2.Nat], []),
     "getAlert": IDL2.Func([AlertId2], [IDL2.Opt(AlertPublic2)], ["query"]),
+    "getAnomalyReports": IDL2.Func(
+      [],
+      [IDL2.Vec(AnomalyReportPublic2)],
+      ["query"]
+    ),
     "getDirectThreadMessages": IDL2.Func(
       [UserId2],
       [IDL2.Vec(DirectMessagePublic2)],
+      ["query"]
+    ),
+    "getEndorsementRequests": IDL2.Func(
+      [],
+      [IDL2.Vec(EndorsementPublic2)],
+      ["query"]
+    ),
+    "getFlagsAgainst": IDL2.Func(
+      [UserId2],
+      [IDL2.Vec(UserFlagPublic2)],
       ["query"]
     ),
     "getMessages": IDL2.Func(
@@ -1712,13 +2358,32 @@ const idlFactory = ({ IDL: IDL2 }) => {
       [IDL2.Vec(MessagePublic2)],
       ["query"]
     ),
+    "getMyEndorsements": IDL2.Func([], [IDL2.Vec(EndorsementPublic2)], ["query"]),
+    "getMyEndorsementsGiven": IDL2.Func(
+      [],
+      [IDL2.Vec(EndorsementPublic2)],
+      ["query"]
+    ),
+    "getMyFlags": IDL2.Func([], [IDL2.Vec(UserFlagPublic2)], ["query"]),
+    "getMyFlagsGiven": IDL2.Func([], [IDL2.Vec(UserFlagPublic2)], ["query"]),
     "getMyProfile": IDL2.Func([], [IDL2.Opt(UserProfilePublic2)], ["query"]),
+    "getMyReputationLog": IDL2.Func([], [IDL2.Vec(ReputationEntry2)], ["query"]),
     "getMyResourceNotifications": IDL2.Func(
       [],
       [IDL2.Vec(ResourceResponsePublic2)],
       ["query"]
     ),
     "getMyThreads": IDL2.Func([], [IDL2.Vec(ThreadSummary2)], ["query"]),
+    "getPendingVerifiedApplications": IDL2.Func(
+      [],
+      [IDL2.Vec(VerifiedApplicationPublic2)],
+      ["query"]
+    ),
+    "getPublicProfile": IDL2.Func(
+      [UserId2],
+      [IDL2.Opt(PublicUserProfile2)],
+      ["query"]
+    ),
     "getUnreadDirectMessageCount": IDL2.Func([], [IDL2.Nat], ["query"]),
     "getUnreadNotificationCount": IDL2.Func([], [IDL2.Nat], ["query"]),
     "getUserProfile": IDL2.Func(
@@ -1726,6 +2391,7 @@ const idlFactory = ({ IDL: IDL2 }) => {
       [IDL2.Opt(UserProfilePublic2)],
       ["query"]
     ),
+    "isNewAccount": IDL2.Func([], [IDL2.Bool], ["query"]),
     "listAidPoints": IDL2.Func([], [IDL2.Vec(AidPointPublic2)], ["query"]),
     "listAlerts": IDL2.Func([], [IDL2.Vec(AlertPublic2)], ["query"]),
     "listChannels": IDL2.Func([], [IDL2.Vec(Channel2)], ["query"]),
@@ -1744,7 +2410,11 @@ const idlFactory = ({ IDL: IDL2 }) => {
     "markNotificationRead": IDL2.Func([ResponseId2], [], []),
     "moderateMessage": IDL2.Func([MessageId2], [], []),
     "registerOrUpdateProfile": IDL2.Func([IDL2.Text], [UserProfilePublic2], []),
+    "rejectVerified": IDL2.Func([UserId2, IDL2.Text], [IDL2.Text], []),
+    "requestVerified": IDL2.Func([], [IDL2.Text], []),
     "resolveAlert": IDL2.Func([AlertId2], [], []),
+    "resolveAnomalyReport": IDL2.Func([IDL2.Nat, IDL2.Text], [IDL2.Text], []),
+    "resolveFlag": IDL2.Func([IDL2.Nat, IDL2.Bool], [], []),
     "respondToResource": IDL2.Func(
       [ResourceId2, ResponseType2, IDL2.Text],
       [ResourceResponsePublic2],
@@ -1781,6 +2451,9 @@ function candid_some(value) {
 function candid_none() {
   return [];
 }
+function record_opt_to_undefined(arg) {
+  return arg == null ? void 0 : arg;
+}
 var ChannelType = /* @__PURE__ */ ((ChannelType2) => {
   ChannelType2["public_"] = "public";
   ChannelType2["restricted"] = "restricted";
@@ -1797,12 +2470,6 @@ var OfferType = /* @__PURE__ */ ((OfferType2) => {
   OfferType2["request"] = "request";
   return OfferType2;
 })(OfferType || {});
-var ReputationTier = /* @__PURE__ */ ((ReputationTier2) => {
-  ReputationTier2["bronze"] = "bronze";
-  ReputationTier2["gold"] = "gold";
-  ReputationTier2["silver"] = "silver";
-  return ReputationTier2;
-})(ReputationTier || {});
 var ResourceStatus = /* @__PURE__ */ ((ResourceStatus2) => {
   ResourceStatus2["fulfilled"] = "fulfilled";
   ResourceStatus2["open"] = "open";
@@ -1821,6 +2488,34 @@ class Backend {
     this._uploadFile = _uploadFile;
     this._downloadFile = _downloadFile;
     this.processError = processError;
+  }
+  async analyzeActivityPatterns() {
+    if (this.processError) {
+      try {
+        const result = await this.actor.analyzeActivityPatterns();
+        return result;
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.analyzeActivityPatterns();
+      return result;
+    }
+  }
+  async approveVerified(arg0) {
+    if (this.processError) {
+      try {
+        const result = await this.actor.approveVerified(arg0);
+        return result;
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.approveVerified(arg0);
+      return result;
+    }
   }
   async createAidPoint(arg0, arg1, arg2, arg3, arg4) {
     if (this.processError) {
@@ -1892,18 +2587,60 @@ class Backend {
       return from_candid_ResourcePublic_n31(this._uploadFile, this._downloadFile, result);
     }
   }
+  async endorseUser(arg0, arg1) {
+    if (this.processError) {
+      try {
+        const result = await this.actor.endorseUser(arg0, arg1);
+        return result;
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.endorseUser(arg0, arg1);
+      return result;
+    }
+  }
+  async flagUser(arg0, arg1, arg2) {
+    if (this.processError) {
+      try {
+        const result = await this.actor.flagUser(arg0, arg1, to_candid_FlagSeverity_n38(this._uploadFile, this._downloadFile, arg2));
+        return result;
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.flagUser(arg0, arg1, to_candid_FlagSeverity_n38(this._uploadFile, this._downloadFile, arg2));
+      return result;
+    }
+  }
   async getAlert(arg0) {
     if (this.processError) {
       try {
         const result = await this.actor.getAlert(arg0);
-        return from_candid_opt_n38(this._uploadFile, this._downloadFile, result);
+        return from_candid_opt_n40(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
       const result = await this.actor.getAlert(arg0);
-      return from_candid_opt_n38(this._uploadFile, this._downloadFile, result);
+      return from_candid_opt_n40(this._uploadFile, this._downloadFile, result);
+    }
+  }
+  async getAnomalyReports() {
+    if (this.processError) {
+      try {
+        const result = await this.actor.getAnomalyReports();
+        return from_candid_vec_n41(this._uploadFile, this._downloadFile, result);
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.getAnomalyReports();
+      return from_candid_vec_n41(this._uploadFile, this._downloadFile, result);
     }
   }
   async getDirectThreadMessages(arg0) {
@@ -1920,6 +2657,34 @@ class Backend {
       return result;
     }
   }
+  async getEndorsementRequests() {
+    if (this.processError) {
+      try {
+        const result = await this.actor.getEndorsementRequests();
+        return from_candid_vec_n49(this._uploadFile, this._downloadFile, result);
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.getEndorsementRequests();
+      return from_candid_vec_n49(this._uploadFile, this._downloadFile, result);
+    }
+  }
+  async getFlagsAgainst(arg0) {
+    if (this.processError) {
+      try {
+        const result = await this.actor.getFlagsAgainst(arg0);
+        return from_candid_vec_n54(this._uploadFile, this._downloadFile, result);
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.getFlagsAgainst(arg0);
+      return from_candid_vec_n54(this._uploadFile, this._downloadFile, result);
+    }
+  }
   async getMessages(arg0, arg1, arg2) {
     if (this.processError) {
       try {
@@ -1934,32 +2699,102 @@ class Backend {
       return result;
     }
   }
+  async getMyEndorsements() {
+    if (this.processError) {
+      try {
+        const result = await this.actor.getMyEndorsements();
+        return from_candid_vec_n49(this._uploadFile, this._downloadFile, result);
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.getMyEndorsements();
+      return from_candid_vec_n49(this._uploadFile, this._downloadFile, result);
+    }
+  }
+  async getMyEndorsementsGiven() {
+    if (this.processError) {
+      try {
+        const result = await this.actor.getMyEndorsementsGiven();
+        return from_candid_vec_n49(this._uploadFile, this._downloadFile, result);
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.getMyEndorsementsGiven();
+      return from_candid_vec_n49(this._uploadFile, this._downloadFile, result);
+    }
+  }
+  async getMyFlags() {
+    if (this.processError) {
+      try {
+        const result = await this.actor.getMyFlags();
+        return from_candid_vec_n54(this._uploadFile, this._downloadFile, result);
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.getMyFlags();
+      return from_candid_vec_n54(this._uploadFile, this._downloadFile, result);
+    }
+  }
+  async getMyFlagsGiven() {
+    if (this.processError) {
+      try {
+        const result = await this.actor.getMyFlagsGiven();
+        return from_candid_vec_n54(this._uploadFile, this._downloadFile, result);
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.getMyFlagsGiven();
+      return from_candid_vec_n54(this._uploadFile, this._downloadFile, result);
+    }
+  }
   async getMyProfile() {
     if (this.processError) {
       try {
         const result = await this.actor.getMyProfile();
-        return from_candid_opt_n39(this._uploadFile, this._downloadFile, result);
+        return from_candid_opt_n61(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
       const result = await this.actor.getMyProfile();
-      return from_candid_opt_n39(this._uploadFile, this._downloadFile, result);
+      return from_candid_opt_n61(this._uploadFile, this._downloadFile, result);
+    }
+  }
+  async getMyReputationLog() {
+    if (this.processError) {
+      try {
+        const result = await this.actor.getMyReputationLog();
+        return from_candid_vec_n64(this._uploadFile, this._downloadFile, result);
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.getMyReputationLog();
+      return from_candid_vec_n64(this._uploadFile, this._downloadFile, result);
     }
   }
   async getMyResourceNotifications() {
     if (this.processError) {
       try {
         const result = await this.actor.getMyResourceNotifications();
-        return from_candid_vec_n44(this._uploadFile, this._downloadFile, result);
+        return from_candid_vec_n68(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
       const result = await this.actor.getMyResourceNotifications();
-      return from_candid_vec_n44(this._uploadFile, this._downloadFile, result);
+      return from_candid_vec_n68(this._uploadFile, this._downloadFile, result);
     }
   }
   async getMyThreads() {
@@ -1974,6 +2809,34 @@ class Backend {
     } else {
       const result = await this.actor.getMyThreads();
       return result;
+    }
+  }
+  async getPendingVerifiedApplications() {
+    if (this.processError) {
+      try {
+        const result = await this.actor.getPendingVerifiedApplications();
+        return from_candid_vec_n73(this._uploadFile, this._downloadFile, result);
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.getPendingVerifiedApplications();
+      return from_candid_vec_n73(this._uploadFile, this._downloadFile, result);
+    }
+  }
+  async getPublicProfile(arg0) {
+    if (this.processError) {
+      try {
+        const result = await this.actor.getPublicProfile(arg0);
+        return from_candid_opt_n78(this._uploadFile, this._downloadFile, result);
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.getPublicProfile(arg0);
+      return from_candid_opt_n78(this._uploadFile, this._downloadFile, result);
     }
   }
   async getUnreadDirectMessageCount() {
@@ -2008,98 +2871,112 @@ class Backend {
     if (this.processError) {
       try {
         const result = await this.actor.getUserProfile(arg0);
-        return from_candid_opt_n39(this._uploadFile, this._downloadFile, result);
+        return from_candid_opt_n61(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
       const result = await this.actor.getUserProfile(arg0);
-      return from_candid_opt_n39(this._uploadFile, this._downloadFile, result);
+      return from_candid_opt_n61(this._uploadFile, this._downloadFile, result);
+    }
+  }
+  async isNewAccount() {
+    if (this.processError) {
+      try {
+        const result = await this.actor.isNewAccount();
+        return result;
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.isNewAccount();
+      return result;
     }
   }
   async listAidPoints() {
     if (this.processError) {
       try {
         const result = await this.actor.listAidPoints();
-        return from_candid_vec_n49(this._uploadFile, this._downloadFile, result);
+        return from_candid_vec_n81(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
       const result = await this.actor.listAidPoints();
-      return from_candid_vec_n49(this._uploadFile, this._downloadFile, result);
+      return from_candid_vec_n81(this._uploadFile, this._downloadFile, result);
     }
   }
   async listAlerts() {
     if (this.processError) {
       try {
         const result = await this.actor.listAlerts();
-        return from_candid_vec_n50(this._uploadFile, this._downloadFile, result);
+        return from_candid_vec_n82(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
       const result = await this.actor.listAlerts();
-      return from_candid_vec_n50(this._uploadFile, this._downloadFile, result);
+      return from_candid_vec_n82(this._uploadFile, this._downloadFile, result);
     }
   }
   async listChannels() {
     if (this.processError) {
       try {
         const result = await this.actor.listChannels();
-        return from_candid_vec_n51(this._uploadFile, this._downloadFile, result);
+        return from_candid_vec_n83(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
       const result = await this.actor.listChannels();
-      return from_candid_vec_n51(this._uploadFile, this._downloadFile, result);
+      return from_candid_vec_n83(this._uploadFile, this._downloadFile, result);
     }
   }
   async listInfoPosts() {
     if (this.processError) {
       try {
         const result = await this.actor.listInfoPosts();
-        return from_candid_vec_n52(this._uploadFile, this._downloadFile, result);
+        return from_candid_vec_n84(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
       const result = await this.actor.listInfoPosts();
-      return from_candid_vec_n52(this._uploadFile, this._downloadFile, result);
+      return from_candid_vec_n84(this._uploadFile, this._downloadFile, result);
     }
   }
   async listResourceResponses(arg0) {
     if (this.processError) {
       try {
         const result = await this.actor.listResourceResponses(arg0);
-        return from_candid_vec_n44(this._uploadFile, this._downloadFile, result);
+        return from_candid_vec_n68(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
       const result = await this.actor.listResourceResponses(arg0);
-      return from_candid_vec_n44(this._uploadFile, this._downloadFile, result);
+      return from_candid_vec_n68(this._uploadFile, this._downloadFile, result);
     }
   }
   async listResources(arg0, arg1) {
     if (this.processError) {
       try {
-        const result = await this.actor.listResources(to_candid_opt_n53(this._uploadFile, this._downloadFile, arg0), to_candid_opt_n54(this._uploadFile, this._downloadFile, arg1));
-        return from_candid_vec_n55(this._uploadFile, this._downloadFile, result);
+        const result = await this.actor.listResources(to_candid_opt_n85(this._uploadFile, this._downloadFile, arg0), to_candid_opt_n86(this._uploadFile, this._downloadFile, arg1));
+        return from_candid_vec_n87(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
-      const result = await this.actor.listResources(to_candid_opt_n53(this._uploadFile, this._downloadFile, arg0), to_candid_opt_n54(this._uploadFile, this._downloadFile, arg1));
-      return from_candid_vec_n55(this._uploadFile, this._downloadFile, result);
+      const result = await this.actor.listResources(to_candid_opt_n85(this._uploadFile, this._downloadFile, arg0), to_candid_opt_n86(this._uploadFile, this._downloadFile, arg1));
+      return from_candid_vec_n87(this._uploadFile, this._downloadFile, result);
     }
   }
   async markDirectMessageRead(arg0) {
@@ -2148,14 +3025,42 @@ class Backend {
     if (this.processError) {
       try {
         const result = await this.actor.registerOrUpdateProfile(arg0);
-        return from_candid_UserProfilePublic_n40(this._uploadFile, this._downloadFile, result);
+        return from_candid_UserProfilePublic_n62(this._uploadFile, this._downloadFile, result);
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
       const result = await this.actor.registerOrUpdateProfile(arg0);
-      return from_candid_UserProfilePublic_n40(this._uploadFile, this._downloadFile, result);
+      return from_candid_UserProfilePublic_n62(this._uploadFile, this._downloadFile, result);
+    }
+  }
+  async rejectVerified(arg0, arg1) {
+    if (this.processError) {
+      try {
+        const result = await this.actor.rejectVerified(arg0, arg1);
+        return result;
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.rejectVerified(arg0, arg1);
+      return result;
+    }
+  }
+  async requestVerified() {
+    if (this.processError) {
+      try {
+        const result = await this.actor.requestVerified();
+        return result;
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.requestVerified();
+      return result;
     }
   }
   async resolveAlert(arg0) {
@@ -2172,18 +3077,46 @@ class Backend {
       return result;
     }
   }
-  async respondToResource(arg0, arg1, arg2) {
+  async resolveAnomalyReport(arg0, arg1) {
     if (this.processError) {
       try {
-        const result = await this.actor.respondToResource(arg0, to_candid_ResponseType_n56(this._uploadFile, this._downloadFile, arg1), arg2);
-        return from_candid_ResourceResponsePublic_n45(this._uploadFile, this._downloadFile, result);
+        const result = await this.actor.resolveAnomalyReport(arg0, arg1);
+        return result;
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
-      const result = await this.actor.respondToResource(arg0, to_candid_ResponseType_n56(this._uploadFile, this._downloadFile, arg1), arg2);
-      return from_candid_ResourceResponsePublic_n45(this._uploadFile, this._downloadFile, result);
+      const result = await this.actor.resolveAnomalyReport(arg0, arg1);
+      return result;
+    }
+  }
+  async resolveFlag(arg0, arg1) {
+    if (this.processError) {
+      try {
+        const result = await this.actor.resolveFlag(arg0, arg1);
+        return result;
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.resolveFlag(arg0, arg1);
+      return result;
+    }
+  }
+  async respondToResource(arg0, arg1, arg2) {
+    if (this.processError) {
+      try {
+        const result = await this.actor.respondToResource(arg0, to_candid_ResponseType_n88(this._uploadFile, this._downloadFile, arg1), arg2);
+        return from_candid_ResourceResponsePublic_n69(this._uploadFile, this._downloadFile, result);
+      } catch (e) {
+        this.processError(e);
+        throw new Error("unreachable");
+      }
+    } else {
+      const result = await this.actor.respondToResource(arg0, to_candid_ResponseType_n88(this._uploadFile, this._downloadFile, arg1), arg2);
+      return from_candid_ResourceResponsePublic_n69(this._uploadFile, this._downloadFile, result);
     }
   }
   async sendDirectMessage(arg0, arg1) {
@@ -2217,42 +3150,42 @@ class Backend {
   async updateAidPointStatus(arg0, arg1) {
     if (this.processError) {
       try {
-        const result = await this.actor.updateAidPointStatus(arg0, to_candid_variant_n58(this._uploadFile, this._downloadFile, arg1));
+        const result = await this.actor.updateAidPointStatus(arg0, to_candid_variant_n90(this._uploadFile, this._downloadFile, arg1));
         return result;
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
-      const result = await this.actor.updateAidPointStatus(arg0, to_candid_variant_n58(this._uploadFile, this._downloadFile, arg1));
+      const result = await this.actor.updateAidPointStatus(arg0, to_candid_variant_n90(this._uploadFile, this._downloadFile, arg1));
       return result;
     }
   }
   async updateInfoPostStatus(arg0, arg1) {
     if (this.processError) {
       try {
-        const result = await this.actor.updateInfoPostStatus(arg0, to_candid_InfoPostStatus_n59(this._uploadFile, this._downloadFile, arg1));
+        const result = await this.actor.updateInfoPostStatus(arg0, to_candid_InfoPostStatus_n91(this._uploadFile, this._downloadFile, arg1));
         return result;
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
-      const result = await this.actor.updateInfoPostStatus(arg0, to_candid_InfoPostStatus_n59(this._uploadFile, this._downloadFile, arg1));
+      const result = await this.actor.updateInfoPostStatus(arg0, to_candid_InfoPostStatus_n91(this._uploadFile, this._downloadFile, arg1));
       return result;
     }
   }
   async updateResourceStatus(arg0, arg1) {
     if (this.processError) {
       try {
-        const result = await this.actor.updateResourceStatus(arg0, to_candid_ResourceStatus_n61(this._uploadFile, this._downloadFile, arg1));
+        const result = await this.actor.updateResourceStatus(arg0, to_candid_ResourceStatus_n93(this._uploadFile, this._downloadFile, arg1));
         return result;
       } catch (e) {
         this.processError(e);
         throw new Error("unreachable");
       }
     } else {
-      const result = await this.actor.updateResourceStatus(arg0, to_candid_ResourceStatus_n61(this._uploadFile, this._downloadFile, arg1));
+      const result = await this.actor.updateResourceStatus(arg0, to_candid_ResourceStatus_n93(this._uploadFile, this._downloadFile, arg1));
       return result;
     }
   }
@@ -2286,11 +3219,29 @@ function from_candid_AlertStatus_n12(_uploadFile, _downloadFile, value) {
 function from_candid_AlertType_n14(_uploadFile, _downloadFile, value) {
   return from_candid_variant_n15(_uploadFile, _downloadFile, value);
 }
+function from_candid_AnomalyPattern_n45(_uploadFile, _downloadFile, value) {
+  return from_candid_variant_n46(_uploadFile, _downloadFile, value);
+}
+function from_candid_AnomalyReportPublic_n42(_uploadFile, _downloadFile, value) {
+  return from_candid_record_n43(_uploadFile, _downloadFile, value);
+}
+function from_candid_AnomalySeverity_n48(_uploadFile, _downloadFile, value) {
+  return from_candid_variant_n17(_uploadFile, _downloadFile, value);
+}
 function from_candid_ChannelType_n22(_uploadFile, _downloadFile, value) {
   return from_candid_variant_n23(_uploadFile, _downloadFile, value);
 }
 function from_candid_Channel_n20(_uploadFile, _downloadFile, value) {
   return from_candid_record_n21(_uploadFile, _downloadFile, value);
+}
+function from_candid_EndorsementPublic_n50(_uploadFile, _downloadFile, value) {
+  return from_candid_record_n51(_uploadFile, _downloadFile, value);
+}
+function from_candid_FlagSeverity_n59(_uploadFile, _downloadFile, value) {
+  return from_candid_variant_n60(_uploadFile, _downloadFile, value);
+}
+function from_candid_FlagStatus_n57(_uploadFile, _downloadFile, value) {
+  return from_candid_variant_n58(_uploadFile, _downloadFile, value);
 }
 function from_candid_InfoPostPublic_n24(_uploadFile, _downloadFile, value) {
   return from_candid_record_n25(_uploadFile, _downloadFile, value);
@@ -2301,14 +3252,20 @@ function from_candid_InfoPostStatus_n26(_uploadFile, _downloadFile, value) {
 function from_candid_OfferType_n35(_uploadFile, _downloadFile, value) {
   return from_candid_variant_n36(_uploadFile, _downloadFile, value);
 }
-function from_candid_ReputationTier_n42(_uploadFile, _downloadFile, value) {
-  return from_candid_variant_n43(_uploadFile, _downloadFile, value);
+function from_candid_PublicUserProfile_n79(_uploadFile, _downloadFile, value) {
+  return from_candid_record_n80(_uploadFile, _downloadFile, value);
+}
+function from_candid_ReputationEntry_n65(_uploadFile, _downloadFile, value) {
+  return from_candid_record_n66(_uploadFile, _downloadFile, value);
+}
+function from_candid_ReputationTier_n52(_uploadFile, _downloadFile, value) {
+  return from_candid_variant_n53(_uploadFile, _downloadFile, value);
 }
 function from_candid_ResourcePublic_n31(_uploadFile, _downloadFile, value) {
   return from_candid_record_n32(_uploadFile, _downloadFile, value);
 }
-function from_candid_ResourceResponsePublic_n45(_uploadFile, _downloadFile, value) {
-  return from_candid_record_n46(_uploadFile, _downloadFile, value);
+function from_candid_ResourceResponsePublic_n69(_uploadFile, _downloadFile, value) {
+  return from_candid_record_n70(_uploadFile, _downloadFile, value);
 }
 function from_candid_ResourceStatus_n33(_uploadFile, _downloadFile, value) {
   return from_candid_variant_n34(_uploadFile, _downloadFile, value);
@@ -2316,17 +3273,35 @@ function from_candid_ResourceStatus_n33(_uploadFile, _downloadFile, value) {
 function from_candid_ResourceType_n37(_uploadFile, _downloadFile, value) {
   return from_candid_variant_n5(_uploadFile, _downloadFile, value);
 }
-function from_candid_ResponseType_n47(_uploadFile, _downloadFile, value) {
-  return from_candid_variant_n48(_uploadFile, _downloadFile, value);
+function from_candid_ResponseType_n71(_uploadFile, _downloadFile, value) {
+  return from_candid_variant_n72(_uploadFile, _downloadFile, value);
 }
-function from_candid_UserProfilePublic_n40(_uploadFile, _downloadFile, value) {
-  return from_candid_record_n41(_uploadFile, _downloadFile, value);
+function from_candid_UserFlagPublic_n55(_uploadFile, _downloadFile, value) {
+  return from_candid_record_n56(_uploadFile, _downloadFile, value);
 }
-function from_candid_opt_n38(_uploadFile, _downloadFile, value) {
+function from_candid_UserProfilePublic_n62(_uploadFile, _downloadFile, value) {
+  return from_candid_record_n63(_uploadFile, _downloadFile, value);
+}
+function from_candid_VerifiedApplicationPublic_n74(_uploadFile, _downloadFile, value) {
+  return from_candid_record_n75(_uploadFile, _downloadFile, value);
+}
+function from_candid_opt_n40(_uploadFile, _downloadFile, value) {
   return value.length === 0 ? null : from_candid_AlertPublic_n10(_uploadFile, _downloadFile, value[0]);
 }
-function from_candid_opt_n39(_uploadFile, _downloadFile, value) {
-  return value.length === 0 ? null : from_candid_UserProfilePublic_n40(_uploadFile, _downloadFile, value[0]);
+function from_candid_opt_n47(_uploadFile, _downloadFile, value) {
+  return value.length === 0 ? null : value[0];
+}
+function from_candid_opt_n61(_uploadFile, _downloadFile, value) {
+  return value.length === 0 ? null : from_candid_UserProfilePublic_n62(_uploadFile, _downloadFile, value[0]);
+}
+function from_candid_opt_n67(_uploadFile, _downloadFile, value) {
+  return value.length === 0 ? null : value[0];
+}
+function from_candid_opt_n77(_uploadFile, _downloadFile, value) {
+  return value.length === 0 ? null : value[0];
+}
+function from_candid_opt_n78(_uploadFile, _downloadFile, value) {
+  return value.length === 0 ? null : from_candid_PublicUserProfile_n79(_uploadFile, _downloadFile, value[0]);
 }
 function from_candid_record_n11(_uploadFile, _downloadFile, value) {
   return {
@@ -2393,25 +3368,90 @@ function from_candid_record_n32(_uploadFile, _downloadFile, value) {
     location: value.location
   };
 }
-function from_candid_record_n41(_uploadFile, _downloadFile, value) {
+function from_candid_record_n43(_uploadFile, _downloadFile, value) {
+  return {
+    id: value.id,
+    status: from_candid_variant_n44(_uploadFile, _downloadFile, value.status),
+    affectedPrincipals: value.affectedPrincipals,
+    patternType: from_candid_AnomalyPattern_n45(_uploadFile, _downloadFile, value.patternType),
+    detectedAt: value.detectedAt,
+    resolution: record_opt_to_undefined(from_candid_opt_n47(_uploadFile, _downloadFile, value.resolution)),
+    details: value.details,
+    severity: from_candid_AnomalySeverity_n48(_uploadFile, _downloadFile, value.severity)
+  };
+}
+function from_candid_record_n51(_uploadFile, _downloadFile, value) {
+  return {
+    id: value.id,
+    endorserTier: from_candid_ReputationTier_n52(_uploadFile, _downloadFile, value.endorserTier),
+    timestamp: value.timestamp,
+    endorseeId: value.endorseeId,
+    endorserId: value.endorserId
+  };
+}
+function from_candid_record_n56(_uploadFile, _downloadFile, value) {
+  return {
+    id: value.id,
+    status: from_candid_FlagStatus_n57(_uploadFile, _downloadFile, value.status),
+    reporterId: value.reporterId,
+    timestamp: value.timestamp,
+    severity: from_candid_FlagSeverity_n59(_uploadFile, _downloadFile, value.severity),
+    targetId: value.targetId,
+    reason: value.reason
+  };
+}
+function from_candid_record_n63(_uploadFile, _downloadFile, value) {
   return {
     principal: value.principal,
     reputationScore: value.reputationScore,
     username: value.username,
     createdAt: value.createdAt,
-    tier: from_candid_ReputationTier_n42(_uploadFile, _downloadFile, value.tier),
+    tier: from_candid_ReputationTier_n52(_uploadFile, _downloadFile, value.tier),
     contributionCount: value.contributionCount
   };
 }
-function from_candid_record_n46(_uploadFile, _downloadFile, value) {
+function from_candid_record_n66(_uploadFile, _downloadFile, value) {
+  return {
+    id: value.id,
+    timestamp: value.timestamp,
+    actorPrincipal: record_opt_to_undefined(from_candid_opt_n67(_uploadFile, _downloadFile, value.actorPrincipal)),
+    amount: value.amount,
+    reason: value.reason
+  };
+}
+function from_candid_record_n70(_uploadFile, _downloadFile, value) {
   return {
     id: value.id,
     resourceId: value.resourceId,
     isRead: value.isRead,
     message: value.message,
     timestamp: value.timestamp,
-    responseType: from_candid_ResponseType_n47(_uploadFile, _downloadFile, value.responseType),
+    responseType: from_candid_ResponseType_n71(_uploadFile, _downloadFile, value.responseType),
     responderId: value.responderId
+  };
+}
+function from_candid_record_n75(_uploadFile, _downloadFile, value) {
+  return {
+    id: value.id,
+    status: from_candid_variant_n76(_uploadFile, _downloadFile, value.status),
+    appliedAt: value.appliedAt,
+    applicantId: value.applicantId,
+    rejectionReason: record_opt_to_undefined(from_candid_opt_n47(_uploadFile, _downloadFile, value.rejectionReason)),
+    reviewedAt: record_opt_to_undefined(from_candid_opt_n77(_uploadFile, _downloadFile, value.reviewedAt)),
+    endorsementsCount: value.endorsementsCount
+  };
+}
+function from_candid_record_n80(_uploadFile, _downloadFile, value) {
+  return {
+    principal: value.principal,
+    reputationScore: value.reputationScore,
+    username: value.username,
+    flagsReceived: value.flagsReceived,
+    tier: from_candid_ReputationTier_n52(_uploadFile, _downloadFile, value.tier),
+    contributionCount: value.contributionCount,
+    isVerified: value.isVerified,
+    isNewAccount: value.isNewAccount,
+    accountAgeInDays: value.accountAgeInDays
   };
 }
 function from_candid_variant_n13(_uploadFile, _downloadFile, value) {
@@ -2438,31 +3478,61 @@ function from_candid_variant_n36(_uploadFile, _downloadFile, value) {
 function from_candid_variant_n4(_uploadFile, _downloadFile, value) {
   return "exhausted" in value ? "exhausted" : "available" in value ? "available" : "limited" in value ? "limited" : value;
 }
-function from_candid_variant_n43(_uploadFile, _downloadFile, value) {
-  return "bronze" in value ? "bronze" : "gold" in value ? "gold" : "silver" in value ? "silver" : value;
+function from_candid_variant_n44(_uploadFile, _downloadFile, value) {
+  return "resolved" in value ? "resolved" : "investigating" in value ? "investigating" : "open" in value ? "open" : value;
 }
-function from_candid_variant_n48(_uploadFile, _downloadFile, value) {
-  return "requesting" in value ? "requesting" : "canHelp" in value ? "canHelp" : "offering" in value ? "offering" : "interested" in value ? "interested" : value;
+function from_candid_variant_n46(_uploadFile, _downloadFile, value) {
+  return "coordinatedAttack" in value ? "coordinatedAttack" : "simultaneousActivation" in value ? "simultaneousActivation" : "massSubmission" in value ? "massSubmission" : "identicalContent" in value ? "identicalContent" : value;
 }
 function from_candid_variant_n5(_uploadFile, _downloadFile, value) {
   return "food" in value ? "food" : "shelter" in value ? "shelter" : "water" in value ? "water" : value;
 }
-function from_candid_vec_n44(_uploadFile, _downloadFile, value) {
-  return value.map((x) => from_candid_ResourceResponsePublic_n45(_uploadFile, _downloadFile, x));
+function from_candid_variant_n53(_uploadFile, _downloadFile, value) {
+  return "verified" in value ? "verified" : "bronze" in value ? "bronze" : "gold" in value ? "gold" : "silver" in value ? "silver" : value;
+}
+function from_candid_variant_n58(_uploadFile, _downloadFile, value) {
+  return "pending" in value ? "pending" : "overturned" in value ? "overturned" : "confirmed" in value ? "confirmed" : value;
+}
+function from_candid_variant_n60(_uploadFile, _downloadFile, value) {
+  return "low" in value ? "low" : "high" in value ? "high" : "medium" in value ? "medium" : value;
+}
+function from_candid_variant_n72(_uploadFile, _downloadFile, value) {
+  return "requesting" in value ? "requesting" : "canHelp" in value ? "canHelp" : "offering" in value ? "offering" : "interested" in value ? "interested" : value;
+}
+function from_candid_variant_n76(_uploadFile, _downloadFile, value) {
+  return "pending" in value ? "pending" : "approved" in value ? "approved" : "rejected" in value ? "rejected" : value;
+}
+function from_candid_vec_n41(_uploadFile, _downloadFile, value) {
+  return value.map((x) => from_candid_AnomalyReportPublic_n42(_uploadFile, _downloadFile, x));
 }
 function from_candid_vec_n49(_uploadFile, _downloadFile, value) {
+  return value.map((x) => from_candid_EndorsementPublic_n50(_uploadFile, _downloadFile, x));
+}
+function from_candid_vec_n54(_uploadFile, _downloadFile, value) {
+  return value.map((x) => from_candid_UserFlagPublic_n55(_uploadFile, _downloadFile, x));
+}
+function from_candid_vec_n64(_uploadFile, _downloadFile, value) {
+  return value.map((x) => from_candid_ReputationEntry_n65(_uploadFile, _downloadFile, x));
+}
+function from_candid_vec_n68(_uploadFile, _downloadFile, value) {
+  return value.map((x) => from_candid_ResourceResponsePublic_n69(_uploadFile, _downloadFile, x));
+}
+function from_candid_vec_n73(_uploadFile, _downloadFile, value) {
+  return value.map((x) => from_candid_VerifiedApplicationPublic_n74(_uploadFile, _downloadFile, x));
+}
+function from_candid_vec_n81(_uploadFile, _downloadFile, value) {
   return value.map((x) => from_candid_AidPointPublic_n2(_uploadFile, _downloadFile, x));
 }
-function from_candid_vec_n50(_uploadFile, _downloadFile, value) {
+function from_candid_vec_n82(_uploadFile, _downloadFile, value) {
   return value.map((x) => from_candid_AlertPublic_n10(_uploadFile, _downloadFile, x));
 }
-function from_candid_vec_n51(_uploadFile, _downloadFile, value) {
+function from_candid_vec_n83(_uploadFile, _downloadFile, value) {
   return value.map((x) => from_candid_Channel_n20(_uploadFile, _downloadFile, x));
 }
-function from_candid_vec_n52(_uploadFile, _downloadFile, value) {
+function from_candid_vec_n84(_uploadFile, _downloadFile, value) {
   return value.map((x) => from_candid_InfoPostPublic_n24(_uploadFile, _downloadFile, x));
 }
-function from_candid_vec_n55(_uploadFile, _downloadFile, value) {
+function from_candid_vec_n87(_uploadFile, _downloadFile, value) {
   return value.map((x) => from_candid_ResourcePublic_n31(_uploadFile, _downloadFile, x));
 }
 function to_candid_AlertSeverity_n8(_uploadFile, _downloadFile, value) {
@@ -2474,25 +3544,28 @@ function to_candid_AlertType_n6(_uploadFile, _downloadFile, value) {
 function to_candid_ChannelType_n18(_uploadFile, _downloadFile, value) {
   return to_candid_variant_n19(_uploadFile, _downloadFile, value);
 }
-function to_candid_InfoPostStatus_n59(_uploadFile, _downloadFile, value) {
-  return to_candid_variant_n60(_uploadFile, _downloadFile, value);
+function to_candid_FlagSeverity_n38(_uploadFile, _downloadFile, value) {
+  return to_candid_variant_n39(_uploadFile, _downloadFile, value);
+}
+function to_candid_InfoPostStatus_n91(_uploadFile, _downloadFile, value) {
+  return to_candid_variant_n92(_uploadFile, _downloadFile, value);
 }
 function to_candid_OfferType_n29(_uploadFile, _downloadFile, value) {
   return to_candid_variant_n30(_uploadFile, _downloadFile, value);
 }
-function to_candid_ResourceStatus_n61(_uploadFile, _downloadFile, value) {
-  return to_candid_variant_n62(_uploadFile, _downloadFile, value);
+function to_candid_ResourceStatus_n93(_uploadFile, _downloadFile, value) {
+  return to_candid_variant_n94(_uploadFile, _downloadFile, value);
 }
 function to_candid_ResourceType_n28(_uploadFile, _downloadFile, value) {
   return to_candid_variant_n1(_uploadFile, _downloadFile, value);
 }
-function to_candid_ResponseType_n56(_uploadFile, _downloadFile, value) {
-  return to_candid_variant_n57(_uploadFile, _downloadFile, value);
+function to_candid_ResponseType_n88(_uploadFile, _downloadFile, value) {
+  return to_candid_variant_n89(_uploadFile, _downloadFile, value);
 }
-function to_candid_opt_n53(_uploadFile, _downloadFile, value) {
+function to_candid_opt_n85(_uploadFile, _downloadFile, value) {
   return value === null ? candid_none() : candid_some(to_candid_ResourceType_n28(_uploadFile, _downloadFile, value));
 }
-function to_candid_opt_n54(_uploadFile, _downloadFile, value) {
+function to_candid_opt_n86(_uploadFile, _downloadFile, value) {
   return value === null ? candid_none() : candid_some(to_candid_OfferType_n29(_uploadFile, _downloadFile, value));
 }
 function to_candid_variant_n1(_uploadFile, _downloadFile, value) {
@@ -2518,42 +3591,13 @@ function to_candid_variant_n30(_uploadFile, _downloadFile, value) {
     request: null
   } : value;
 }
-function to_candid_variant_n57(_uploadFile, _downloadFile, value) {
-  return value == "requesting" ? {
-    requesting: null
-  } : value == "canHelp" ? {
-    canHelp: null
-  } : value == "offering" ? {
-    offering: null
-  } : value == "interested" ? {
-    interested: null
-  } : value;
-}
-function to_candid_variant_n58(_uploadFile, _downloadFile, value) {
-  return value == "exhausted" ? {
-    exhausted: null
-  } : value == "available" ? {
-    available: null
-  } : value == "limited" ? {
-    limited: null
-  } : value;
-}
-function to_candid_variant_n60(_uploadFile, _downloadFile, value) {
-  return value == "verified" ? {
-    verified: null
-  } : value == "disputed" ? {
-    disputed: null
-  } : value == "pending" ? {
-    pending: null
-  } : value;
-}
-function to_candid_variant_n62(_uploadFile, _downloadFile, value) {
-  return value == "fulfilled" ? {
-    fulfilled: null
-  } : value == "open" ? {
-    open: null
-  } : value == "inProgress" ? {
-    inProgress: null
+function to_candid_variant_n39(_uploadFile, _downloadFile, value) {
+  return value == "low" ? {
+    low: null
+  } : value == "high" ? {
+    high: null
+  } : value == "medium" ? {
+    medium: null
   } : value;
 }
 function to_candid_variant_n7(_uploadFile, _downloadFile, value) {
@@ -2571,6 +3615,17 @@ function to_candid_variant_n7(_uploadFile, _downloadFile, value) {
     medical: null
   } : value;
 }
+function to_candid_variant_n89(_uploadFile, _downloadFile, value) {
+  return value == "requesting" ? {
+    requesting: null
+  } : value == "canHelp" ? {
+    canHelp: null
+  } : value == "offering" ? {
+    offering: null
+  } : value == "interested" ? {
+    interested: null
+  } : value;
+}
 function to_candid_variant_n9(_uploadFile, _downloadFile, value) {
   return value == "low" ? {
     low: null
@@ -2580,6 +3635,33 @@ function to_candid_variant_n9(_uploadFile, _downloadFile, value) {
     critical: null
   } : value == "medium" ? {
     medium: null
+  } : value;
+}
+function to_candid_variant_n90(_uploadFile, _downloadFile, value) {
+  return value == "exhausted" ? {
+    exhausted: null
+  } : value == "available" ? {
+    available: null
+  } : value == "limited" ? {
+    limited: null
+  } : value;
+}
+function to_candid_variant_n92(_uploadFile, _downloadFile, value) {
+  return value == "verified" ? {
+    verified: null
+  } : value == "disputed" ? {
+    disputed: null
+  } : value == "pending" ? {
+    pending: null
+  } : value;
+}
+function to_candid_variant_n94(_uploadFile, _downloadFile, value) {
+  return value == "fulfilled" ? {
+    fulfilled: null
+  } : value == "open" ? {
+    open: null
+  } : value == "inProgress" ? {
+    inProgress: null
   } : value;
 }
 function createActor(canisterId, _uploadFile, _downloadFile, options = {}) {
@@ -2596,6 +3678,32 @@ function createActor(canisterId, _uploadFile, _downloadFile, options = {}) {
   });
   return new Backend(actor, _uploadFile, _downloadFile, options.processError);
 }
+var AnomalySeverity = /* @__PURE__ */ ((AnomalySeverity2) => {
+  AnomalySeverity2["low"] = "low";
+  AnomalySeverity2["medium"] = "medium";
+  AnomalySeverity2["high"] = "high";
+  AnomalySeverity2["critical"] = "critical";
+  return AnomalySeverity2;
+})(AnomalySeverity || {});
+var AnomalyPattern = /* @__PURE__ */ ((AnomalyPattern2) => {
+  AnomalyPattern2["massSubmission"] = "massSubmission";
+  AnomalyPattern2["identicalContent"] = "identicalContent";
+  AnomalyPattern2["simultaneousActivation"] = "simultaneousActivation";
+  AnomalyPattern2["coordinatedAttack"] = "coordinatedAttack";
+  return AnomalyPattern2;
+})(AnomalyPattern || {});
+var AnomalyStatus = /* @__PURE__ */ ((AnomalyStatus2) => {
+  AnomalyStatus2["open"] = "open";
+  AnomalyStatus2["investigating"] = "investigating";
+  AnomalyStatus2["resolved"] = "resolved";
+  return AnomalyStatus2;
+})(AnomalyStatus || {});
+var VerifiedApplicationStatus = /* @__PURE__ */ ((VerifiedApplicationStatus2) => {
+  VerifiedApplicationStatus2["pending"] = "pending";
+  VerifiedApplicationStatus2["approved"] = "approved";
+  VerifiedApplicationStatus2["rejected"] = "rejected";
+  return VerifiedApplicationStatus2;
+})(VerifiedApplicationStatus || {});
 function useBackendActor() {
   return useActor(createActor);
 }
@@ -2851,33 +3959,250 @@ function useGetUnreadDirectMessageCount() {
     refetchInterval: 1e4
   });
 }
+function useCreateAidPoint() {
+  const { actor } = useBackendActor();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (params) => {
+      if (!actor) throw new Error("Actor not ready");
+      return actor.createAidPoint(
+        params.aidType,
+        String(params.quantity),
+        params.lat,
+        params.lng,
+        params.contactInfo
+      );
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["aidPoints"] });
+    }
+  });
+}
+function useIsNewAccount() {
+  const { actor, isFetching } = useBackendActor();
+  return useQuery({
+    queryKey: ["isNewAccount"],
+    queryFn: async () => {
+      if (!actor) return false;
+      return actor.isNewAccount();
+    },
+    enabled: !!actor && !isFetching,
+    staleTime: 6e4
+  });
+}
+function useMyReputationLog() {
+  const { actor, isFetching } = useBackendActor();
+  return useQuery({
+    queryKey: ["myReputationLog"],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getMyReputationLog();
+    },
+    enabled: !!actor && !isFetching
+  });
+}
+function useMyFlags() {
+  const { actor, isFetching } = useBackendActor();
+  return useQuery({
+    queryKey: ["myFlags"],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getMyFlags();
+    },
+    enabled: !!actor && !isFetching
+  });
+}
+function useFlagUser() {
+  const { actor } = useBackendActor();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (params) => {
+      if (!actor) throw new Error("Actor not ready");
+      return actor.flagUser(params.targetId, params.reason, params.severity);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["myFlags"] });
+      queryClient.invalidateQueries({ queryKey: ["myFlagsGiven"] });
+    }
+  });
+}
+function useMyEndorsements() {
+  const { actor, isFetching } = useBackendActor();
+  return useQuery({
+    queryKey: ["myEndorsements"],
+    queryFn: async () => {
+      if (!actor) return [];
+      return [];
+    },
+    enabled: !!actor && !isFetching
+  });
+}
+function useMyEndorsementsGiven() {
+  const { actor, isFetching } = useBackendActor();
+  return useQuery({
+    queryKey: ["myEndorsementsGiven"],
+    queryFn: async () => {
+      if (!actor) return [];
+      return [];
+    },
+    enabled: !!actor && !isFetching
+  });
+}
+function useEndorseUser() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (_params) => {
+      await new Promise((r) => setTimeout(r, 600));
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["myEndorsementsGiven"] });
+      queryClient.invalidateQueries({ queryKey: ["endorsementRequests"] });
+    }
+  });
+}
+function useRequestVerified() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      await new Promise((r) => setTimeout(r, 800));
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["myProfile"] });
+      queryClient.invalidateQueries({
+        queryKey: ["pendingVerifiedApplications"]
+      });
+    }
+  });
+}
+function useGetPendingVerifiedApplications() {
+  const { actor, isFetching } = useBackendActor();
+  return useQuery({
+    queryKey: ["pendingVerifiedApplications"],
+    queryFn: async () => {
+      if (!actor) return [];
+      return [];
+    },
+    enabled: !!actor && !isFetching
+  });
+}
+function useApproveVerified() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (_applicantId) => {
+      await new Promise((r) => setTimeout(r, 600));
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["pendingVerifiedApplications"]
+      });
+    }
+  });
+}
+function useRejectVerified() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (_params) => {
+      await new Promise((r) => setTimeout(r, 600));
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["pendingVerifiedApplications"]
+      });
+    }
+  });
+}
+function useGetAnomalyReports() {
+  const { actor, isFetching } = useBackendActor();
+  return useQuery({
+    queryKey: ["anomalyReports"],
+    queryFn: async () => {
+      if (!actor) return [];
+      return [];
+    },
+    enabled: !!actor && !isFetching,
+    refetchInterval: 3e4
+  });
+}
+function useAnalyzeActivityPatterns() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      await new Promise((r) => setTimeout(r, 1500));
+      return [];
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["anomalyReports"] });
+    }
+  });
+}
+function useResolveAnomalyReport() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (_params) => {
+      await new Promise((r) => setTimeout(r, 600));
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["anomalyReports"] });
+    }
+  });
+}
 export {
+  ResourceStatus as $,
+  useMyReputationLog as A,
+  useMyFlags as B,
+  useMyEndorsements as C,
+  useMyEndorsementsGiven as D,
+  useGetAnomalyReports as E,
+  useGetPendingVerifiedApplications as F,
+  useAnalyzeActivityPatterns as G,
+  useRequestVerified as H,
   InfoPostStatus as I,
-  OfferType as O,
-  ResourceType as R,
+  useResolveAnomalyReport as J,
+  AnomalyStatus as K,
+  useApproveVerified as L,
+  useRejectVerified as M,
+  useFlagUser as N,
+  useEndorseUser as O,
+  Primitive as P,
+  AnomalySeverity as Q,
+  AnomalyPattern as R,
+  OfferType as S,
+  Textarea as T,
+  ResourceType as U,
+  VerifiedApplicationStatus as V,
+  useCreateResource as W,
+  useUpdateResourceStatus as X,
+  useMyResourceNotifications as Y,
+  useUnreadNotificationCount as Z,
+  useMarkNotificationRead as _,
   useListAidPoints as a,
-  useActor as b,
-  useQuery as c,
-  useGetUnreadDirectMessageCount as d,
-  useMutation as e,
-  useGetMyThreads as f,
-  useGetDirectThreadMessages as g,
-  useSendDirectMessage as h,
-  useMarkDirectMessageRead as i,
-  createActor as j,
-  useListResources as k,
-  useCreateResource as l,
-  useUpdateResourceStatus as m,
-  useMyResourceNotifications as n,
-  useUnreadNotificationCount as o,
-  useMarkNotificationRead as p,
-  ResourceStatus as q,
-  useListResourceResponses as r,
-  useRespondToResource as s,
-  useListInfoPosts as t,
+  useListResourceResponses as a0,
+  useRespondToResource as a1,
+  dispatchDiscreteCustomEvent as a2,
+  createContext2 as a3,
+  useIsNewAccount as b,
+  useCreateAidPoint as c,
+  useLayoutEffect2 as d,
+  useListInfoPosts as e,
+  useCreateInfoPost as f,
+  useVoteInfoPost as g,
+  createContextScope as h,
+  createSlot as i,
+  useId as j,
+  composeEventHandlers as k,
+  useControllableState as l,
+  useCallbackRef as m,
+  Presence as n,
+  useActor as o,
+  useQuery as p,
+  useGetUnreadDirectMessageCount as q,
+  useMutation as r,
+  useGetMyThreads as s,
+  useGetDirectThreadMessages as t,
   useListAlerts as u,
-  useCreateInfoPost as v,
-  useVoteInfoPost as w,
-  useMyProfile as x,
-  ReputationTier as y
+  useSendDirectMessage as v,
+  useMarkDirectMessageRead as w,
+  createActor as x,
+  useMyProfile as y,
+  useListResources as z
 };

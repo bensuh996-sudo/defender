@@ -69,6 +69,17 @@
 - All colors from palette; no arbitrary hex or rgb().
 - Accessibility: AA+ contrast enforced. Text on colored backgrounds always ≥7:1.
 
+## Map Integration (MapLibre GL + OpenMapTiles)
+
+| Feature | Token | Details |
+|---------|-------|---------|
+| Container | background | Dark-themed, full-width, sharp corners (4px) |
+| Aid markers (green) | primary (0.55 0.18 142) | Food, water, shelter points; 24px circle, anchor center |
+| Demand markers (red) | destructive (0.62 0.22 23) | Needs/requests; 24px circle, same anchor |
+| Clustering | accent (0.62 0.22 23) | Shows count in monospace; scales with zoom level |
+| Popup detail | card | `map-popup` utility — border-tactical, elevated-card styling |
+| Geolocation button | card/accent | Bottom-right corner, 40px, text-accent on hover |
+
 ## Signature Detail
 
 **Tactical grid overlay** on header background (faint 1px grid, opacity 0.05). Reinforces military/command-center aesthetic without visual noise. Used sparingly — only header, not full page.
@@ -77,6 +88,7 @@
 
 - Real-time alert count badge in header (pulsing if critical count > 0).
 - Color-coded resource cards: green ✓ available, orange ⚠ limited, red ✗ critical shortage.
+- Interactive map with geolocation and clustering on Dashboard + Situation Map tabs.
 - Monospace timestamps everywhere (crisis requires precision).
 - Visible focus rings on all keyboard-interactive elements (military HMI standard).
 - Language toggle (PL/EN) in header, always visible, integrated with user menu.

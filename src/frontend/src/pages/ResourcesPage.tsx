@@ -1,3 +1,4 @@
+// Defender Platform — Version 12: Resources with Notification Bell — Build 2026-04-22
 import type { ResourcePublic, ResourceResponsePublic } from "@/backend.d";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

@@ -1,13 +1,37 @@
+type VerifiedApplicationPublic = 
+ record {
+   applicantId: UserId;
+   appliedAt: Timestamp;
+   endorsementsCount: nat;
+   id: nat;
+   rejectionReason: opt text;
+   reviewedAt: opt Timestamp;
+   status: variant {
+             approved;
+             pending;
+             rejected;
+           };
+ };
 type UserProfilePublic = 
  record {
    contributionCount: nat;
    createdAt: Timestamp;
    "principal": UserId;
-   reputationScore: nat;
+   reputationScore: int;
    tier: ReputationTier;
    username: text;
  };
 type UserId = principal;
+type UserFlagPublic = 
+ record {
+   id: nat;
+   reason: text;
+   reporterId: UserId;
+   severity: FlagSeverity;
+   status: FlagStatus;
+   targetId: UserId;
+   timestamp: Timestamp;
+ };
 type Timestamp = int;
 type ThreadSummary = 
  record {
@@ -65,6 +89,27 @@ type ReputationTier =
    bronze;
    gold;
    silver;
+   verified;
+ };
+type ReputationEntry = 
+ record {
+   actorPrincipal: opt UserId;
+   amount: int;
+   id: nat;
+   reason: text;
+   timestamp: Timestamp;
+ };
+type PublicUserProfile = 
+ record {
+   accountAgeInDays: nat;
+   contributionCount: nat;
+   flagsReceived: nat;
+   isNewAccount: bool;
+   isVerified: bool;
+   "principal": UserId;
+   reputationScore: int;
+   tier: ReputationTier;
+   username: text;
  };
 type OfferType = 
  variant {
@@ -101,6 +146,26 @@ type InfoPostPublic =
    upvotes: nat;
  };
 type InfoPostId = nat;
+type FlagStatus = 
+ variant {
+   confirmed;
+   overturned;
+   pending;
+ };
+type FlagSeverity = 
+ variant {
+   high;
+   low;
+   medium;
+ };
+type EndorsementPublic = 
+ record {
+   endorseeId: UserId;
+   endorserId: UserId;
+   endorserTier: ReputationTier;
+   id: nat;
+   timestamp: Timestamp;
+ };
 type DirectMessagePublic = 
  record {
    content: text;
@@ -125,6 +190,35 @@ type Channel =
    description: text;
    id: ChannelId;
    name: text;
+ };
+type AnomalySeverity = 
+ variant {
+   critical;
+   high;
+   low;
+   medium;
+ };
+type AnomalyReportPublic = 
+ record {
+   affectedPrincipals: vec UserId;
+   details: text;
+   detectedAt: Timestamp;
+   id: nat;
+   patternType: AnomalyPattern;
+   resolution: opt text;
+   severity: AnomalySeverity;
+   status: variant {
+             investigating;
+             open;
+             resolved;
+           };
+ };
+type AnomalyPattern = 
+ variant {
+   coordinatedAttack;
+   identicalContent;
+   massSubmission;
+   simultaneousActivation;
  };
 type AlertType = 
  variant {
@@ -183,6 +277,8 @@ type AidPointPublic =
  };
 type AidPointId = nat;
 service : {
+  analyzeActivityPatterns: () -> (text);
+  approveVerified: (applicantId: UserId) -> (text);
   createAidPoint: (aidType: variant {
                               food;
                               shelter;
@@ -197,17 +293,30 @@ service : {
    (InfoPostPublic);
   createResource: (resourceType: ResourceType, quantity: text, location:
    text, description: text, offerType: OfferType) -> (ResourcePublic);
+  endorseUser: (targetId: UserId, message: text) -> (text);
+  flagUser: (targetId: UserId, reason: text, severity: FlagSeverity) -> (nat);
   getAlert: (alertId: AlertId) -> (opt AlertPublic) query;
+  getAnomalyReports: () -> (vec AnomalyReportPublic) query;
   getDirectThreadMessages: (otherUser: UserId) ->
    (vec DirectMessagePublic) query;
+  getEndorsementRequests: () -> (vec EndorsementPublic) query;
+  getFlagsAgainst: (userId: UserId) -> (vec UserFlagPublic) query;
   getMessages: (channelId: ChannelId, offset: nat, limit: nat) ->
    (vec MessagePublic) query;
+  getMyEndorsements: () -> (vec EndorsementPublic) query;
+  getMyEndorsementsGiven: () -> (vec EndorsementPublic) query;
+  getMyFlags: () -> (vec UserFlagPublic) query;
+  getMyFlagsGiven: () -> (vec UserFlagPublic) query;
   getMyProfile: () -> (opt UserProfilePublic) query;
+  getMyReputationLog: () -> (vec ReputationEntry) query;
   getMyResourceNotifications: () -> (vec ResourceResponsePublic) query;
   getMyThreads: () -> (vec ThreadSummary) query;
+  getPendingVerifiedApplications: () -> (vec VerifiedApplicationPublic) query;
+  getPublicProfile: (userId: UserId) -> (opt PublicUserProfile) query;
   getUnreadDirectMessageCount: () -> (nat) query;
   getUnreadNotificationCount: () -> (nat) query;
   getUserProfile: ("principal": UserId) -> (opt UserProfilePublic) query;
+  isNewAccount: () -> (bool) query;
   listAidPoints: () -> (vec AidPointPublic) query;
   listAlerts: () -> (vec AlertPublic) query;
   listChannels: () -> (vec Channel) query;
@@ -220,7 +329,11 @@ service : {
   markNotificationRead: (responseId: ResponseId) -> ();
   moderateMessage: (messageId: MessageId) -> ();
   registerOrUpdateProfile: (username: text) -> (UserProfilePublic);
+  rejectVerified: (applicantId: UserId, reason: text) -> (text);
+  requestVerified: () -> (text);
   resolveAlert: (alertId: AlertId) -> ();
+  resolveAnomalyReport: (reportId: nat, resolution: text) -> (text);
+  resolveFlag: (flagId: nat, confirmed: bool) -> ();
   respondToResource: (resourceId: ResourceId, responseType: ResponseType,
    message: text) -> (ResourceResponsePublic);
   sendDirectMessage: (recipient: UserId, content: text) ->

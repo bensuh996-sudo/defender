@@ -51,6 +51,26 @@ export type AlertType = { 'food' : null } |
   { 'shelter' : null } |
   { 'water' : null } |
   { 'medical' : null };
+export type AnomalyPattern = { 'coordinatedAttack' : null } |
+  { 'simultaneousActivation' : null } |
+  { 'massSubmission' : null } |
+  { 'identicalContent' : null };
+export interface AnomalyReportPublic {
+  'id' : bigint,
+  'status' : { 'resolved' : null } |
+    { 'investigating' : null } |
+    { 'open' : null },
+  'affectedPrincipals' : Array<UserId>,
+  'patternType' : AnomalyPattern,
+  'detectedAt' : Timestamp,
+  'resolution' : [] | [string],
+  'details' : string,
+  'severity' : AnomalySeverity,
+}
+export type AnomalySeverity = { 'low' : null } |
+  { 'high' : null } |
+  { 'critical' : null } |
+  { 'medium' : null };
 export interface Channel {
   'id' : ChannelId,
   'channelType' : ChannelType,
@@ -71,6 +91,19 @@ export interface DirectMessagePublic {
   'sender' : UserId,
   'timestamp' : Timestamp,
 }
+export interface EndorsementPublic {
+  'id' : bigint,
+  'endorserTier' : ReputationTier,
+  'timestamp' : Timestamp,
+  'endorseeId' : UserId,
+  'endorserId' : UserId,
+}
+export type FlagSeverity = { 'low' : null } |
+  { 'high' : null } |
+  { 'medium' : null };
+export type FlagStatus = { 'pending' : null } |
+  { 'overturned' : null } |
+  { 'confirmed' : null };
 export type InfoPostId = bigint;
 export interface InfoPostPublic {
   'id' : InfoPostId,
@@ -98,7 +131,26 @@ export interface MessagePublic {
 }
 export type OfferType = { 'offer' : null } |
   { 'request' : null };
-export type ReputationTier = { 'bronze' : null } |
+export interface PublicUserProfile {
+  'principal' : UserId,
+  'reputationScore' : bigint,
+  'username' : string,
+  'flagsReceived' : bigint,
+  'tier' : ReputationTier,
+  'contributionCount' : bigint,
+  'isVerified' : boolean,
+  'isNewAccount' : boolean,
+  'accountAgeInDays' : bigint,
+}
+export interface ReputationEntry {
+  'id' : bigint,
+  'timestamp' : Timestamp,
+  'actorPrincipal' : [] | [UserId],
+  'amount' : bigint,
+  'reason' : string,
+}
+export type ReputationTier = { 'verified' : null } |
+  { 'bronze' : null } |
   { 'gold' : null } |
   { 'silver' : null };
 export type ResourceId = bigint;
@@ -141,6 +193,15 @@ export interface ThreadSummary {
   'lastTimestamp' : Timestamp,
 }
 export type Timestamp = bigint;
+export interface UserFlagPublic {
+  'id' : bigint,
+  'status' : FlagStatus,
+  'reporterId' : UserId,
+  'timestamp' : Timestamp,
+  'severity' : FlagSeverity,
+  'targetId' : UserId,
+  'reason' : string,
+}
 export type UserId = Principal;
 export interface UserProfilePublic {
   'principal' : UserId,
@@ -150,7 +211,20 @@ export interface UserProfilePublic {
   'tier' : ReputationTier,
   'contributionCount' : bigint,
 }
+export interface VerifiedApplicationPublic {
+  'id' : bigint,
+  'status' : { 'pending' : null } |
+    { 'approved' : null } |
+    { 'rejected' : null },
+  'appliedAt' : Timestamp,
+  'applicantId' : UserId,
+  'rejectionReason' : [] | [string],
+  'reviewedAt' : [] | [Timestamp],
+  'endorsementsCount' : bigint,
+}
 export interface _SERVICE {
+  'analyzeActivityPatterns' : ActorMethod<[], string>,
+  'approveVerified' : ActorMethod<[UserId], string>,
   'createAidPoint' : ActorMethod<
     [
       { 'food' : null } |
@@ -173,18 +247,34 @@ export interface _SERVICE {
     [ResourceType, string, string, string, OfferType],
     ResourcePublic
   >,
+  'endorseUser' : ActorMethod<[UserId, string], string>,
+  'flagUser' : ActorMethod<[UserId, string, FlagSeverity], bigint>,
   'getAlert' : ActorMethod<[AlertId], [] | [AlertPublic]>,
+  'getAnomalyReports' : ActorMethod<[], Array<AnomalyReportPublic>>,
   'getDirectThreadMessages' : ActorMethod<[UserId], Array<DirectMessagePublic>>,
+  'getEndorsementRequests' : ActorMethod<[], Array<EndorsementPublic>>,
+  'getFlagsAgainst' : ActorMethod<[UserId], Array<UserFlagPublic>>,
   'getMessages' : ActorMethod<
     [ChannelId, bigint, bigint],
     Array<MessagePublic>
   >,
+  'getMyEndorsements' : ActorMethod<[], Array<EndorsementPublic>>,
+  'getMyEndorsementsGiven' : ActorMethod<[], Array<EndorsementPublic>>,
+  'getMyFlags' : ActorMethod<[], Array<UserFlagPublic>>,
+  'getMyFlagsGiven' : ActorMethod<[], Array<UserFlagPublic>>,
   'getMyProfile' : ActorMethod<[], [] | [UserProfilePublic]>,
+  'getMyReputationLog' : ActorMethod<[], Array<ReputationEntry>>,
   'getMyResourceNotifications' : ActorMethod<[], Array<ResourceResponsePublic>>,
   'getMyThreads' : ActorMethod<[], Array<ThreadSummary>>,
+  'getPendingVerifiedApplications' : ActorMethod<
+    [],
+    Array<VerifiedApplicationPublic>
+  >,
+  'getPublicProfile' : ActorMethod<[UserId], [] | [PublicUserProfile]>,
   'getUnreadDirectMessageCount' : ActorMethod<[], bigint>,
   'getUnreadNotificationCount' : ActorMethod<[], bigint>,
   'getUserProfile' : ActorMethod<[UserId], [] | [UserProfilePublic]>,
+  'isNewAccount' : ActorMethod<[], boolean>,
   'listAidPoints' : ActorMethod<[], Array<AidPointPublic>>,
   'listAlerts' : ActorMethod<[], Array<AlertPublic>>,
   'listChannels' : ActorMethod<[], Array<Channel>>,
@@ -201,7 +291,11 @@ export interface _SERVICE {
   'markNotificationRead' : ActorMethod<[ResponseId], undefined>,
   'moderateMessage' : ActorMethod<[MessageId], undefined>,
   'registerOrUpdateProfile' : ActorMethod<[string], UserProfilePublic>,
+  'rejectVerified' : ActorMethod<[UserId, string], string>,
+  'requestVerified' : ActorMethod<[], string>,
   'resolveAlert' : ActorMethod<[AlertId], undefined>,
+  'resolveAnomalyReport' : ActorMethod<[bigint, string], string>,
+  'resolveFlag' : ActorMethod<[bigint, boolean], undefined>,
   'respondToResource' : ActorMethod<
     [ResourceId, ResponseType, string],
     ResourceResponsePublic

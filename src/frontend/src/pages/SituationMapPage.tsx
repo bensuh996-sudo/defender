@@ -1,3 +1,4 @@
+// Defender Platform — Version 12: Situation Map with Interactive MapLibre + Evacuation Routes — Build 2026-04-22
 import type { AidPointPublic, AlertPublic } from "@/backend.d";
 import {
   AlertSeverity,
@@ -6,18 +7,35 @@ import {
   ResourceType,
   Variant_exhausted_available_limited,
 } from "@/backend.d";
+import MapView from "@/components/MapView";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useListAidPoints, useListAlerts } from "@/hooks/useQueries";
+import {
+  useCreateAidPoint,
+  useListAidPoints,
+  useListAlerts,
+} from "@/hooks/useQueries";
 import {
   Activity,
   AlertTriangle,
   Clock,
   Droplets,
   Home,
+  Loader2,
   MapPin,
   Package,
   RefreshCw,
+  Route,
   Shield,
   Skull,
   Stethoscope,
@@ -166,134 +184,205 @@ function timeAgo(ts: bigint, lang: "pl" | "en"): string {
   return lang === "pl" ? `${hrs}h temu` : `${hrs}h ago`;
 }
 
-// ─── Map Canvas ───────────────────────────────────────────────────────────────
+// ─── Add Aid Point Modal ──────────────────────────────────────────────────────
 
-function MapCanvas({
-  aidPoints,
-  alerts,
-  activeFilters,
-  selectedPoint,
-  onSelectPoint,
-  lang,
-}: {
-  aidPoints: AidPointPublic[];
-  alerts: AlertPublic[];
-  activeFilters: Set<ResourceType>;
-  selectedPoint: AidPointPublic | null;
-  onSelectPoint: (p: AidPointPublic | null) => void;
+interface AddAidPointModalProps {
+  lngLat: { lng: number; lat: number } | null;
+  onClose: () => void;
   lang: "pl" | "en";
-}) {
-  const filtered = aidPoints.filter(
-    (p) => activeFilters.size === 0 || activeFilters.has(p.aidType),
-  );
+}
 
-  const activeAlerts = alerts.filter((a) => a.status === AlertStatus.active);
+function AddAidPointModal({ lngLat, onClose, lang }: AddAidPointModalProps) {
+  const createAidPoint = useCreateAidPoint();
+  const [aidType, setAidType] = useState<ResourceType>(ResourceType.food);
+  const [quantity, setQuantity] = useState("1");
+  const [contactInfo, setContactInfo] = useState("");
+  const [description, setDescription] = useState("");
+  const [error, setError] = useState<string | null>(null);
 
-  const lats = filtered.map((p) => p.lat);
-  const lngs = filtered.map((p) => p.lng);
-  const minLat = lats.length ? Math.min(...lats) : 0;
-  const maxLat = lats.length ? Math.max(...lats) : 1;
-  const minLng = lngs.length ? Math.min(...lngs) : 0;
-  const maxLng = lngs.length ? Math.max(...lngs) : 1;
-  const rangeLat = maxLat - minLat || 1;
-  const rangeLng = maxLng - minLng || 1;
+  if (!lngLat) return null;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    const qty = Number.parseInt(quantity, 10);
+    if (!contactInfo.trim()) {
+      setError(
+        lang === "pl"
+          ? "Dane kontaktowe są wymagane."
+          : "Contact info is required.",
+      );
+      return;
+    }
+    if (Number.isNaN(qty) || qty < 1) {
+      setError(
+        lang === "pl"
+          ? "Ilość musi być liczbą większą od 0."
+          : "Quantity must be greater than 0.",
+      );
+      return;
+    }
+    try {
+      await createAidPoint.mutateAsync({
+        aidType,
+        quantity: qty,
+        lat: lngLat.lat,
+        lng: lngLat.lng,
+        contactInfo: contactInfo.trim(),
+      });
+      // Reset form and close
+      setAidType(ResourceType.food);
+      setQuantity("1");
+      setContactInfo("");
+      setDescription("");
+      onClose();
+    } catch {
+      setError(
+        lang === "pl"
+          ? "Błąd podczas dodawania punktu. Spróbuj ponownie."
+          : "Failed to add point. Please try again.",
+      );
+    }
+  };
 
   return (
-    <div
-      className="relative w-full h-full overflow-hidden bg-muted/5"
-      style={{
-        backgroundImage:
-          "linear-gradient(oklch(0.55 0.18 142 / 0.06) 1px, transparent 1px), linear-gradient(90deg, oklch(0.55 0.18 142 / 0.06) 1px, transparent 1px)",
-        backgroundSize: "32px 32px",
-      }}
-      data-ocid="situation-map-canvas"
-    >
-      {/* Corner labels */}
-      <span className="absolute top-2 left-2 font-mono text-[9px] text-muted-foreground/40 uppercase">
-        N
-      </span>
-      <span className="absolute bottom-2 left-2 font-mono text-[9px] text-muted-foreground/40 uppercase">
-        S
-      </span>
-      <span className="absolute top-2 right-2 font-mono text-[9px] text-muted-foreground/40 uppercase">
-        E
-      </span>
-      <span className="absolute bottom-2 right-2 font-mono text-[9px] text-muted-foreground/40 uppercase">
-        W
-      </span>
-
-      {/* Alert zone overlays */}
-      {activeAlerts.slice(0, 4).map((alert, i) => {
-        const seed = i / (activeAlerts.length || 1);
-        return (
-          <motion.div
-            key={String(alert.id)}
-            initial={{ opacity: 0, scale: 0.6 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: i * 0.1 }}
-            className="absolute rounded-full border border-destructive/30 bg-destructive/5 pointer-events-none"
-            style={{
-              width: 80 + i * 20,
-              height: 80 + i * 20,
-              left: `${20 + seed * 55}%`,
-              top: `${15 + seed * 50}%`,
-              transform: "translate(-50%, -50%)",
-            }}
-          />
-        );
-      })}
-
-      {/* Empty state */}
-      {filtered.length === 0 && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-          <MapPin size={32} className="text-muted-foreground opacity-20" />
-          <span className="font-mono text-xs text-muted-foreground uppercase tracking-widest">
-            {lang === "pl" ? "Brak punktów pomocy" : "No aid points"}
-          </span>
-        </div>
-      )}
-
-      {/* Aid point markers */}
-      <AnimatePresence>
-        {filtered.map((point, idx) => {
-          const xPct = ((point.lng - minLng) / rangeLng) * 80 + 10;
-          const yPct = ((maxLat - point.lat) / rangeLat) * 75 + 8;
-          const cfg = aidTypeConfig[point.aidType];
-          const sCfg = statusConfig[point.status];
-          const isSelected = selectedPoint?.id === point.id;
-
-          return (
-            <motion.button
-              key={String(point.id)}
-              type="button"
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: isSelected ? 1.3 : 1, opacity: 1 }}
-              exit={{ scale: 0, opacity: 0 }}
-              transition={{ delay: idx * 0.05, type: "spring", stiffness: 300 }}
-              className={`absolute flex items-center justify-center w-8 h-8 border-2 ${cfg.border} ${cfg.bg} -translate-x-1/2 -translate-y-1/2 group cursor-pointer transition-smooth hover:scale-125 focus:outline-none focus-visible:ring-1 focus-visible:ring-primary z-10 ${isSelected ? "ring-1 ring-primary z-20" : ""}`}
-              style={{ left: `${xPct}%`, top: `${yPct}%` }}
-              onClick={(e) => {
-                e.stopPropagation();
-                onSelectPoint(isSelected ? null : point);
-              }}
-              aria-label={`${lang === "pl" ? cfg.labelPl : cfg.labelEn} · ${point.quantity}`}
-              data-ocid={`map-marker-${point.id}`}
+    <Dialog open={!!lngLat} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent
+        className="bg-card border border-border max-w-md p-0 rounded-none"
+        data-ocid="situation-add-aid-point-dialog"
+      >
+        <DialogHeader className="px-5 pt-5 pb-3 border-b border-border">
+          <div className="flex items-center justify-between">
+            <DialogTitle className="font-mono text-sm uppercase tracking-widest text-foreground flex items-center gap-2">
+              <MapPin size={14} className="text-accent" />
+              {lang === "pl" ? "Nowy Punkt Pomocy" : "New Aid Point"}
+            </DialogTitle>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onClose}
+              className="text-muted-foreground hover:text-foreground h-7 w-7"
+              aria-label="Zamknij"
+              data-ocid="situation-add-point-close-button"
             >
-              {cfg.icon}
-              <div
-                className={`absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full ${sCfg.dot} border-2 border-background`}
-              />
-              {/* Tooltip */}
-              {!isSelected && (
-                <div className="absolute bottom-full mb-1.5 left-1/2 -translate-x-1/2 bg-card border border-border px-2 py-1 font-mono text-[9px] text-foreground whitespace-nowrap opacity-0 group-hover:opacity-100 transition-smooth pointer-events-none z-30 min-w-max">
-                  {lang === "pl" ? cfg.labelPl : cfg.labelEn} · {point.quantity}
-                </div>
+              <X size={14} />
+            </Button>
+          </div>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit} className="px-5 py-4 space-y-4">
+          {/* Coordinates */}
+          <p className="font-mono text-[11px] text-muted-foreground flex items-center gap-1.5">
+            <MapPin size={10} className="text-accent" />📍{" "}
+            {lngLat.lat.toFixed(4)}, {lngLat.lng.toFixed(4)}
+          </p>
+
+          {/* Typ pomocy */}
+          <div className="space-y-1.5">
+            <Label className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              Typ pomocy
+            </Label>
+            <select
+              value={aidType}
+              onChange={(e) => setAidType(e.target.value as ResourceType)}
+              className="w-full bg-background border border-input px-3 py-2 font-mono text-xs text-foreground focus:outline-none focus:border-accent/50 transition-smooth appearance-none"
+              data-ocid="situation-add-point-type-select"
+            >
+              <option value={ResourceType.food}>Jedzenie</option>
+              <option value={ResourceType.water}>Woda</option>
+              <option value={ResourceType.shelter}>Schronienie</option>
+            </select>
+          </div>
+
+          {/* Ilość */}
+          <div className="space-y-1.5">
+            <Label className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              Ilość
+            </Label>
+            <Input
+              type="number"
+              min={1}
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+              className="font-mono text-xs bg-background border-input focus:border-accent/50 rounded-none"
+              placeholder="np. 100"
+              data-ocid="situation-add-point-quantity-input"
+            />
+          </div>
+
+          {/* Dane kontaktowe */}
+          <div className="space-y-1.5">
+            <Label className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              Dane kontaktowe <span className="text-accent">*</span>
+            </Label>
+            <Input
+              type="text"
+              value={contactInfo}
+              onChange={(e) => setContactInfo(e.target.value)}
+              className="font-mono text-xs bg-background border-input focus:border-accent/50 rounded-none"
+              placeholder="tel. / adres / osoba kontaktowa"
+              data-ocid="situation-add-point-contact-input"
+            />
+          </div>
+
+          {/* Opis */}
+          <div className="space-y-1.5">
+            <Label className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              Opis{" "}
+              <span className="text-muted-foreground/50">(opcjonalnie)</span>
+            </Label>
+            <Textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="font-mono text-xs bg-background border-input focus:border-accent/50 rounded-none resize-none"
+              placeholder="Dodatkowe informacje..."
+              rows={2}
+              data-ocid="situation-add-point-description-textarea"
+            />
+          </div>
+
+          {/* Error */}
+          {error && (
+            <p
+              className="font-mono text-[11px] text-destructive border border-destructive/30 bg-destructive/10 px-3 py-2"
+              data-ocid="situation-add-point-error-state"
+            >
+              {error}
+            </p>
+          )}
+
+          {/* Actions */}
+          <div className="flex gap-2 pt-1">
+            <Button
+              type="submit"
+              disabled={createAidPoint.isPending}
+              className="flex-1 font-mono text-xs uppercase tracking-widest rounded-none bg-primary hover:bg-primary/90 text-primary-foreground"
+              data-ocid="situation-add-point-submit-button"
+            >
+              {createAidPoint.isPending ? (
+                <>
+                  <Loader2 size={12} className="animate-spin mr-1.5" />
+                  {lang === "pl" ? "Dodawanie..." : "Adding..."}
+                </>
+              ) : lang === "pl" ? (
+                "Dodaj punkt"
+              ) : (
+                "Add point"
               )}
-            </motion.button>
-          );
-        })}
-      </AnimatePresence>
-    </div>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              className="font-mono text-xs uppercase tracking-widest rounded-none border-border text-muted-foreground hover:text-foreground"
+              data-ocid="situation-add-point-cancel-button"
+            >
+              {lang === "pl" ? "Anuluj" : "Cancel"}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -303,11 +392,7 @@ function PointDetailPanel({
   point,
   onClose,
   lang,
-}: {
-  point: AidPointPublic;
-  onClose: () => void;
-  lang: "pl" | "en";
-}) {
+}: { point: AidPointPublic; onClose: () => void; lang: "pl" | "en" }) {
   const cfg = aidTypeConfig[point.aidType];
   const sCfg = statusConfig[point.status];
   return (
@@ -332,6 +417,7 @@ function PointDetailPanel({
           onClick={onClose}
           className="text-muted-foreground hover:text-foreground transition-smooth"
           aria-label="Close"
+          data-ocid="point-detail-close"
         >
           <X size={13} />
         </button>
@@ -348,13 +434,21 @@ function PointDetailPanel({
         </div>
         <div className="space-y-0.5">
           <span className="font-mono text-[9px] text-muted-foreground uppercase tracking-wider">
-            {lang === "pl" ? "Status" : "Status"}
+            Status
           </span>
           <p className="font-mono text-xs flex items-center gap-1">
             <span className={`w-1.5 h-1.5 rounded-full ${sCfg.dot}`} />
             <span className="text-foreground">
               {lang === "pl" ? sCfg.labelPl : sCfg.labelEn}
             </span>
+          </p>
+        </div>
+        <div className="space-y-0.5 col-span-2">
+          <span className="font-mono text-[9px] text-muted-foreground uppercase tracking-wider">
+            {lang === "pl" ? "Kontakt" : "Contact"}
+          </span>
+          <p className="font-mono text-[10px] text-foreground leading-snug">
+            {point.contactInfo || (lang === "pl" ? "Brak danych" : "No data")}
           </p>
         </div>
         <div className="space-y-0.5 col-span-2">
@@ -386,9 +480,8 @@ export default function SituationMapPage() {
 
   const {
     data: rawAidPoints,
-    isLoading: loadingAid,
-    isFetching: refreshingAid,
     refetch: refetchAid,
+    isFetching: refreshingAid,
   } = useListAidPoints();
 
   const [activeFilters, setActiveFilters] = useState<Set<ResourceType>>(
@@ -397,6 +490,11 @@ export default function SituationMapPage() {
   const [selectedPoint, setSelectedPoint] = useState<AidPointPublic | null>(
     null,
   );
+  const [pendingMapClick, setPendingMapClick] = useState<{
+    lng: number;
+    lat: number;
+  } | null>(null);
+  const [evacuationRoutes, setEvacuationRoutes] = useState(false);
 
   const alerts = [...(rawAlerts ?? [])].sort((a, b) =>
     Number(b.timestamp - a.timestamp),
@@ -444,6 +542,22 @@ export default function SituationMapPage() {
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
+          {/* Evacuation routes toggle */}
+          <button
+            type="button"
+            onClick={() => setEvacuationRoutes((v) => !v)}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-wider border transition-smooth ${
+              evacuationRoutes
+                ? "bg-accent/10 border-accent/50 text-accent"
+                : "bg-transparent border-border text-muted-foreground hover:border-muted-foreground/40 hover:text-foreground"
+            }`}
+            aria-pressed={evacuationRoutes}
+            aria-label="Trasy ewakuacyjne"
+            data-ocid="situation-evac-routes-toggle"
+          >
+            <Route size={10} strokeWidth={1.5} />
+            Trasy ewakuacyjne
+          </button>
           <div className="flex items-center gap-1">
             <Activity size={11} className="text-primary" />
             <span className="font-mono text-[9px] text-primary uppercase tracking-widest">
@@ -517,33 +631,38 @@ export default function SituationMapPage() {
         <span className="ml-auto font-mono text-[10px] text-muted-foreground">
           {filteredCount} {lang === "pl" ? "punktów" : "points"}
         </span>
+        {/* Map click hint */}
+        <span className="font-mono text-[9px] text-muted-foreground/50 flex items-center gap-1 ml-2">
+          <MapPin size={8} className="text-accent/50" />
+          {lang === "pl"
+            ? "Kliknij mapę → dodaj punkt"
+            : "Click map → add point"}
+        </span>
       </div>
 
       {/* ── Map + Sidebar ────────────────────────────────────── */}
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-1 min-h-0">
         {/* Map area */}
-        <div className="flex-1 relative overflow-hidden">
-          {loadingAid ? (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-muted/5">
-              <div className="w-8 h-8 border border-primary border-t-transparent rounded-full animate-spin" />
-              <span className="font-mono text-xs text-muted-foreground uppercase tracking-widest">
-                {lang === "pl" ? "Ładowanie mapy..." : "Loading map..."}
-              </span>
-            </div>
-          ) : (
-            <MapCanvas
-              aidPoints={aidPoints}
-              alerts={alerts}
-              activeFilters={activeFilters}
-              selectedPoint={selectedPoint}
-              onSelectPoint={setSelectedPoint}
-              lang={lang}
-            />
-          )}
+        <div
+          className="flex-1 min-h-0"
+          style={{ position: "relative", minHeight: 0, overflow: "hidden" }}
+          data-ocid="situation-map-canvas"
+        >
+          <MapView
+            aidPoints={aidPoints}
+            activeFilters={activeFilters}
+            selectedPointId={selectedPoint?.id ?? null}
+            onSelectPoint={setSelectedPoint}
+            onMapClick={setPendingMapClick}
+            evacuationRoutes={evacuationRoutes}
+            height="100%"
+            showClusters={true}
+            useSeedData={true}
+          />
 
-          {/* Legend */}
+          {/* Legend overlay */}
           <div
-            className="absolute bottom-3 left-3 bg-card/90 border border-border p-2 space-y-1.5 backdrop-blur-sm"
+            className="absolute bottom-3 left-3 bg-card/90 border border-border p-2 space-y-1.5 backdrop-blur-sm z-10"
             data-ocid="map-legend"
           >
             <span className="font-mono text-[9px] text-muted-foreground uppercase tracking-widest block mb-1">
@@ -573,12 +692,6 @@ export default function SituationMapPage() {
                 </span>
               </div>
             ))}
-            <div className="flex items-center gap-1.5 pt-0.5 border-t border-border mt-0.5">
-              <div className="w-3 h-3 rounded-full border border-destructive/50 bg-destructive/10" />
-              <span className="font-mono text-[9px] text-muted-foreground uppercase">
-                {lang === "pl" ? "Strefa zagrożenia" : "Threat zone"}
-              </span>
-            </div>
             <div className="grid grid-cols-3 gap-1 pt-0.5 border-t border-border mt-0.5">
               {[
                 {
@@ -636,6 +749,16 @@ export default function SituationMapPage() {
             </AnimatePresence>
           </div>
 
+          {/* Add Point hint */}
+          <div className="border-b border-border px-3 py-2 bg-accent/5">
+            <p className="font-mono text-[9px] text-accent/80 flex items-center gap-1.5">
+              <MapPin size={9} className="text-accent" />
+              {lang === "pl"
+                ? "Kliknij na mapie aby dodać nowy punkt pomocy"
+                : "Click on map to add a new aid point"}
+            </p>
+          </div>
+
           {/* Active Alerts */}
           <div className="flex items-center justify-between px-3 py-2 border-b border-border shrink-0">
             <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-foreground">
@@ -643,11 +766,7 @@ export default function SituationMapPage() {
             </span>
             {!loadingAlerts && (
               <Badge
-                className={`rounded-none font-mono text-[9px] ${
-                  activeAlerts.length > 0
-                    ? "bg-destructive/20 text-accent border border-destructive/40"
-                    : "bg-primary/20 text-primary border border-primary/40"
-                }`}
+                className={`rounded-none font-mono text-[9px] ${activeAlerts.length > 0 ? "bg-destructive/20 text-accent border border-destructive/40" : "bg-primary/20 text-primary border border-primary/40"}`}
               >
                 {activeAlerts.length}
               </Badge>
@@ -712,6 +831,13 @@ export default function SituationMapPage() {
           </div>
         </div>
       </div>
+
+      {/* ── Add Aid Point Modal ──────────────────────────────── */}
+      <AddAidPointModal
+        lngLat={pendingMapClick}
+        onClose={() => setPendingMapClick(null)}
+        lang={lang}
+      />
     </div>
   );
 }

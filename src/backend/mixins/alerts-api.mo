@@ -5,6 +5,7 @@ import AlertLib "../lib/alerts";
 import UserLib "../lib/users";
 import List "mo:core/List";
 import Principal "mo:core/Principal";
+import Runtime "mo:core/Runtime";
 
 mixin (
   alerts : List.List<AlertTypes.Alert>,
@@ -13,7 +14,7 @@ mixin (
   nextAlertId : { var value : Nat },
   nextAidPointId : { var value : Nat },
 ) {
-  /// Create a new alert (any authenticated user can report)
+  /// Create a new alert (temporal lock: account must be at least 7 days old)
   public shared ({ caller }) func createAlert(
     title : Text,
     description : Text,
@@ -24,6 +25,10 @@ mixin (
   ) : async AlertTypes.AlertPublic {
     // Ensure user is registered
     ignore UserLib.ensureProfile(users, caller, "");
+    // Temporal lock check
+    if (UserLib.isNewAccountByPrincipal(users, caller)) {
+      Runtime.trap("Temporal lock: konto musi mieć co najmniej 7 dni, aby tworzyć alerty.");
+    };
     let id = nextAlertId.value;
     nextAlertId.value := id + 1;
     let alert = AlertLib.createAlert(alerts, id, title, description, alertType, severity, location, source, caller);
